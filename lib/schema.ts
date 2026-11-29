@@ -93,7 +93,7 @@ export function softwareApplication(lang: Lang, description: string): Node {
     featureList: [...PRICING.included[lang]],
     offers: {
       '@type': 'Offer',
-      // The currency the price is advertised in on the page (visible "$60");
+      // The currency the price is advertised in on the page (the visible price);
       // not a statement about the billing currency.
       price,
       priceCurrency: PRICING.currency,

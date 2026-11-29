@@ -37,7 +37,7 @@ export const ROUTES: readonly SiteRoute[] = [
   {
     key: 'home',
     path: { ka: '/', en: '/en' },
-    lastModified: { ka: '2026-09-29', en: '2026-09-29' },
+    lastModified: { ka: '2026-11-30', en: '2026-11-30' },
     changeFrequency: 'weekly',
     priority: 1,
     title: { ka: 'მთავარი', en: 'Home' },

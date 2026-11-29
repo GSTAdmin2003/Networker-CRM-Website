@@ -28,9 +28,9 @@ Legend for "Type": **code** (do it in the repo) · **data** (needs facts from th
 | SEO-12 | 301/308 only, no chains, no internal 404s, no soft 404s | Crawl internal links; `curl -I` redirects | Real `<a href>` everywhere; `notFound()` for missing content | code |
 | SEO-13 | Look at the top-5 results to confirm intent per keyword | Manual SERP review with a target-country location | Record intent in the keyword map (§2) | framing |
 | SEO-14 | Page format matches intent (informational / commercial / transactional / navigational) | Compare each target query's intent with the page type serving it | One page per intent cluster (e.g. a dedicated head-term "how to choose" page) | code + data |
-| SEO-15 | Unique title ~50–60 chars, primary keyword near the front | Count with `[...title].length` (code points, not UTF-16 units) | `title: { absolute }` per page, keyword first, brand last | code |
-| SEO-16 | Meta description ~140–155 chars | Same counting | `description` per page and locale | code |
-| SEO-17 | One H1; H2/H3 mapped to secondary keywords and sub-questions | Count `<h1` in server HTML; list headings | Query-shaped H2s; keep brand voice in the H1 if needed | code |
+| SEO-15 | Unique title ~50–60 chars, primary keyword near the front | Count with `[...title].length` (code points, not UTF-16 units) | `title: { absolute }` per page from one per-locale record (e.g. `HOME_META`); keep the head term in the first ~40 chars | code |
+| SEO-16 | Meta description ~140–155 chars | Same counting (`node -e` with `[...s].length`) | `description` per page and locale; interpolate the price from the pricing record, never a literal | code |
+| SEO-17 | One H1; H2/H3 mapped to secondary keywords and sub-questions | Count `<h1` in server HTML; list headings | Query-shaped H2s (e.g. "<category> pricing: …", "One <category> platform: …"); keep brand voice in the H1 if needed | code |
 | SEO-18 | Hub-and-spoke topic clusters with descriptive anchors | Internal-link graph from a crawl | Content modules per page; anchors use the target phrase | code + data |
 | SEO-19 | Avoid cannibalisation: one URL per keyword cluster | Search Console: several URLs per query | Distinct intents per page; cross-link with the head-term anchor | code |
 | SEO-20 | People-first content, E-E-A-T; no unsourced claims | Read every figure: does it have a source URL + year? | Remove or source claims; keep internal goals off public pages | code + data |
@@ -66,7 +66,7 @@ Legend for "Type": **code** (do it in the repo) · **data** (needs facts from th
 | ID | What | How to check | How to implement (Next.js App Router) | Type |
 |---|---|---|---|---|
 | GEO-1 | Goal: be the source AI engines retrieve, trust and cite; no guarantees | — | — | framing |
-| GEO-2 | Quotations, statistics and credible citations lift visibility; stuffing hurts | Count sourced stats/quotes per page | Only sourced figures with link + year; remove unsourced ones | code + data |
+| GEO-2 | Quotations, statistics and credible citations lift visibility; stuffing hurts | Count sourced stats/quotes per page; grep the strings file for `%`, "half", "source:" and big numbers, then check the rendered HTML too | Only sourced figures with link + year; replace unsourced ones with qualitative wording; remove internal goals shown as public stats; replace a big decorative number with a non-numeric visual so the layout stays | code + data |
 | GEO-3 | Classic SEO is the prerequisite (cited pages mostly rank top-10) | — | Do section 1a first | framing |
 | GEO-4 | `llms.txt` is cheap but shows little measurable effect | `curl /llms.txt` | Static route handler (below) | code |
 | GEO-5 | Being cited raises CTR; AI-referred visitors convert better | — | — | framing |
@@ -78,7 +78,7 @@ Legend for "Type": **code** (do it in the repo) · **data** (needs facts from th
 | GEO-11 | Prompt-resolution content: answer full natural-language prompts | Run the prompt set (§2) | FAQ + dedicated pages per buyer question | code + data |
 | GEO-12 | Answer-first: 2–4 sentence answer block under the H1 and H2s | Read the first paragraph after each heading | A `<p>` directly under each H1/H2 that answers it | code |
 | GEO-13 | Topic clusters: pillar + sub-pages for each buyer sub-question | Internal-link graph | Route registry + content modules | code + data |
-| GEO-14 | Original data, verifiable stats, real examples, comparison tables | Sources present? | Comparison tables only with sourced, dated cells | data |
+| GEO-14 | Original data, verifiable stats, real examples, comparison tables | Sources present? | Comparison tables with `<caption>` (what the numbers are, "check vendors' sites"), `<th scope="col|row">`, and a source URL + checked date per cell; never copy unsourced competitor claims into FAQ, schema or llms.txt | data |
 | GEO-15 | Strict heading hierarchy; H2/H3 phrased as sub-questions | Heading outline | Question-shaped H2/H3 | code |
 | GEO-16 | Extractable blocks: lists, tables, key takeaways | Present in server HTML | `<ul>` takeaways, `<table>` with `<caption>` + `<th scope>` | code |
 | GEO-17 | A dedicated FAQ on every core page | FAQ section + FAQPage schema from the same data | One content module → HTML and JSON-LD | code |
@@ -188,6 +188,14 @@ wall when fetched. State these limits in the report and hand the prompt set to a
   locale would vanish from the index.
 - **FAQPage rich results** are restricted to well-known government/health sites; FAQPage is still worth it for AI and
   entity parsing, not for a SERP feature.
+- **One pricing record with tokens, never literals**: strings carry `{amount}`, `{price}`, `{priceLine}` and the
+  translation function resolves them from the record; components render amount/included/add-ons from it too. A
+  grep for the literal (`\$ ?<n>|\b<n>\b` minus the record file) must come back with no price usages. Watch the
+  wording: "all features included" is fine next to separately priced add-ons, "everything included"/"no add-ons" is
+  a contradiction.
+- **`ImageResponse` (satori) needs one text child per `<div>`**: `text {expr}` is two children and fails at request
+  time ("Expected <div> to have explicit display: flex"), while the build passes. Use one template string, and fetch
+  the image after every change.
 - **JSON-LD as one `@graph` per page**: pure builder functions (organization, website, webPage, product, faqPage,
   breadcrumbList) + one server component that serialises `{"@context", "@graph"}` with `<` escaped as `\u003c`.
   Nodes reference each other by `@id` (`<origin>/#organization`, `<url>#webpage`, `<url>#breadcrumb`). Emitting the

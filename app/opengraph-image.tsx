@@ -1,4 +1,5 @@
 import { ImageResponse } from 'next/og'
+import { priceText } from '@/lib/content/pricing'
 
 export const runtime = 'edge'
 export const alt = 'Networker — All-in-one. AI-powered. CRM for Georgian sales teams.'
@@ -27,7 +28,7 @@ export default function OGImage() {
           The CRM Georgian sales teams actually use.
         </div>
         <div style={{ color: '#14B8A6', fontSize: 22, fontWeight: 500 }}>
-          All-in-one · AI-powered · $60/user/month
+          {`All-in-one · AI-powered · ${priceText('en')}`}
         </div>
       </div>
     ),

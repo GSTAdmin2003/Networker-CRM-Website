@@ -1,5 +1,6 @@
 import { EditableText } from '@/components/cms/EditableText'
 import { Lang } from '@/lib/i18n'
+import { priceAmount } from '@/lib/content/pricing'
 
 interface Props { t: (key: string) => string; lang: Lang }
 
@@ -29,51 +30,57 @@ export function Compare({ t, lang }: Props) {
             </h2>
           </div>
           <div className="compare-tag">
-            <span>$60</span>&nbsp;<EditableText cmsKey={`cmp_tag_${lang}`} html={t('cmp_tag')} />
+            <span>{priceAmount()}</span>&nbsp;<EditableText cmsKey={`cmp_tag_${lang}`} html={t('cmp_tag')} />
           </div>
         </div>
         <div className="compare-table-wrap">
+          {/* TODO(CTO): every competitor cell (price and feature) needs a source URL and a checked date, or the row is removed. Not reused in the FAQ, CRM page, llms.txt or JSON-LD. */}
           <table className="compare-table">
+            <caption className="compare-caption">{t('cmp_caption')}</caption>
             <thead>
               <tr>
-                <th dangerouslySetInnerHTML={{ __html: t('cmp_h_product') }} />
-                <th dangerouslySetInnerHTML={{ __html: t('cmp_h_price') }} />
-                <th dangerouslySetInnerHTML={{ __html: t('cmp_h_tel') }} />
-                <th dangerouslySetInnerHTML={{ __html: t('cmp_h_stt') }} />
-                <th dangerouslySetInnerHTML={{ __html: t('cmp_h_wa') }} />
+                <th scope="col" dangerouslySetInnerHTML={{ __html: t('cmp_h_product') }} />
+                <th scope="col" dangerouslySetInnerHTML={{ __html: t('cmp_h_price') }} />
+                <th scope="col" dangerouslySetInnerHTML={{ __html: t('cmp_h_tel') }} />
+                <th scope="col" dangerouslySetInnerHTML={{ __html: t('cmp_h_stt') }} />
+                <th scope="col" dangerouslySetInnerHTML={{ __html: t('cmp_h_wa') }} />
               </tr>
             </thead>
             <tbody>
               <tr className="compare-row-us">
-                <td className="compare-prod">Networker</td>
+                <th scope="row" className="compare-prod">Networker</th>
                 <td className="compare-price" dangerouslySetInnerHTML={{ __html: t('cmp_us_price') }} />
                 <td><span className="compare-cell-y">{CHECK} <span dangerouslySetInnerHTML={{ __html: t('cmp_us_tel') }} /></span></td>
                 <td><span className="compare-cell-y">{CHECK} <span dangerouslySetInnerHTML={{ __html: t('cmp_us_stt') }} /></span></td>
                 <td><span className="compare-cell-y">{CHECK} <span dangerouslySetInnerHTML={{ __html: t('cmp_us_wa') }} /></span></td>
               </tr>
+              {/* TODO(CTO): Salesforce — source URL + checked date for the price and each feature cell */}
               <tr>
-                <td className="compare-prod">Salesforce</td>
+                <th scope="row" className="compare-prod">Salesforce</th>
                 <td className="compare-price">$150+</td>
                 <td><span className="compare-cell-addon" dangerouslySetInnerHTML={{ __html: t('cmp_addon') }} /></td>
                 <td><span className="compare-cell-n">{X} <span dangerouslySetInnerHTML={{ __html: t('cmp_no') }} /></span></td>
                 <td><span className="compare-cell-n">{X} <span dangerouslySetInnerHTML={{ __html: t('cmp_no6') }} /></span></td>
               </tr>
+              {/* TODO(CTO): Bitrix24 — source URL + checked date for the price and each feature cell */}
               <tr>
-                <td className="compare-prod">Bitrix24</td>
+                <th scope="row" className="compare-prod">Bitrix24</th>
                 <td className="compare-price" dangerouslySetInnerHTML={{ __html: t('cmp_bitrix_price') }} />
                 <td><span className="compare-cell-addon" dangerouslySetInnerHTML={{ __html: t('cmp_addon2') }} /></td>
                 <td><span className="compare-cell-n">{X} <span dangerouslySetInnerHTML={{ __html: t('cmp_no2') }} /></span></td>
                 <td><span className="compare-cell-addon" dangerouslySetInnerHTML={{ __html: t('cmp_third') }} /></td>
               </tr>
+              {/* TODO(CTO): Zoho CRM — source URL + checked date for the price and each feature cell */}
               <tr>
-                <td className="compare-prod">Zoho CRM</td>
+                <th scope="row" className="compare-prod">Zoho CRM</th>
                 <td className="compare-price">$20+</td>
                 <td><span className="compare-cell-n">{X} <span dangerouslySetInnerHTML={{ __html: t('cmp_no3') }} /></span></td>
                 <td><span className="compare-cell-n">{X} <span dangerouslySetInnerHTML={{ __html: t('cmp_no4') }} /></span></td>
                 <td><span className="compare-cell-n">{X} <span dangerouslySetInnerHTML={{ __html: t('cmp_ext') }} /></span></td>
               </tr>
+              {/* TODO(CTO): HubSpot — source URL + checked date for the price and each feature cell */}
               <tr>
-                <td className="compare-prod">HubSpot</td>
+                <th scope="row" className="compare-prod">HubSpot</th>
                 <td className="compare-price">$0 – $45+</td>
                 <td><span className="compare-cell-n">{X} <span dangerouslySetInnerHTML={{ __html: t('cmp_no5') }} /></span></td>
                 <td><span className="compare-cell-n">{X} <span dangerouslySetInnerHTML={{ __html: t('cmp_no6') }} /></span></td>
