@@ -50,22 +50,12 @@ export function truncate(text: string, max = 155): string {
 
 /**
  * The social image per language: the only source of its URL and alt text.
- * Both languages currently share `/opengraph-image` (rendered with English
- * text: the edge image renderer has no Georgian font), with a localized alt.
+ * `/og/ka` (Georgian) and `/og/en` (English) are rendered by
+ * `app/og/[lang]/route.tsx`; the alt is the headline the image shows.
  */
 export const OG_IMAGE: Record<Lang, { url: string; alt: string; width: 1200; height: 630 }> = {
-  ka: {
-    url: '/opengraph-image',
-    alt: 'Networker — CRM, რომელსაც ქართული გაყიდვების გუნდები რეალურად იყენებენ.',
-    width: 1200,
-    height: 630,
-  },
-  en: {
-    url: '/opengraph-image',
-    alt: 'Networker — The CRM Georgian sales teams actually use.',
-    width: 1200,
-    height: 630,
-  },
+  ka: { url: '/og/ka', alt: HOME_META.ka.title, width: 1200, height: 630 },
+  en: { url: '/og/en', alt: HOME_META.en.title, width: 1200, height: 630 },
 }
 
 interface PageMetaInput {

@@ -43,6 +43,7 @@ Legend for "Type": **code** (do it in the repo) · **data** (needs facts from th
 | SEO-27 | Digital PR: data and expert commentary for press/podcasts | Mentions tracker | §6 | off-site |
 | SEO-28 | Reclaim unlinked mentions and broken backlinks; 301 dead URLs | Mentions search; 404s with inbound links | Redirects in `next.config` when URLs change | off-site |
 | SEO-29 | Route internal link equity from informational to commercial pages | Count `href="<page path>"` in the server HTML of the home page (e.g. FAQ answer + a contextual link under a related section) and links back from the page (CTA to signup + pricing) | Contextual links with the head-term anchor in both directions, resolved per locale by one helper | code |
+| OG-1 | (not a guide item) Social cards per locale | `og:image`, `og:image:alt` (in the page's language), `twitter:image` on every page; each image URL returns 200 `image/png` | One `OG_IMAGE` record per locale feeding the metadata helper; images from a static route handler | code |
 | SEO-30 | Grow branded search and CTR; no intrusive pop-ups; answer above the fold | Search Console CTR by query | Modals only on user action; answer-first hero | code |
 | SEO-31 | Local pack: verified Business Profile with categories, address, hours, reviews | Maps search from the target city | §6 | off-site + data |
 | SEO-32 | Local organic: a page per core service with geo terms; NAP consistency | Titles/H1 contain the country/city term | Dedicated service page; consistent NAP in footer + schema | code + data |
@@ -206,6 +207,14 @@ wall when fetched. State these limits in the report and hand the prompt set to a
   grep for the literal (`\$ ?<n>|\b<n>\b` minus the record file) must come back with no price usages. Watch the
   wording: "all features included" is fine next to separately priced add-ons, "everything included"/"no add-ons" is
   a contradiction.
+- **Per-locale social images**: the image renderer has no non-Latin glyphs, so bundle a static TTF of the script font
+  (OFL; keep its licence next to it, e.g. `assets/fonts/`) and pass it in `fonts`; missing Latin glyphs fall back to
+  the renderer's default font. Render at build time (Node runtime, `readFile(join(process.cwd(), …))`) so the font
+  file isn't needed at runtime in a standalone build.
+- **`opengraph-image` files inside route groups get a hashed URL** (`/opengraph-image-35ze1d`), so a metadata record
+  that names the image URL breaks (404). Use a static route handler at a stable path instead
+  (`app/og/[lang]/route.tsx` with `generateStaticParams`, `dynamic = 'force-static'`, `dynamicParams = false`), set
+  `openGraph.images`/`twitter.images` explicitly on every page, and fetch every advertised image URL in the checks.
 - **`ImageResponse` (satori) needs one text child per `<div>`**: `text {expr}` is two children and fails at request
   time ("Expected <div> to have explicit display: flex"), while the build passes. Use one template string, and fetch
   the image after every change.
