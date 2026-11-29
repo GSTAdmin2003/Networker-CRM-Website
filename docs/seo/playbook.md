@@ -135,6 +135,13 @@ per engine, record mention, position, cited URLs and competitors. Limits met in 
 from the build machine; a region-locked search tool returns summaries rather than SERPs; Google's SERP may hit a consent
 wall when fetched. State these limits in the report and hand the prompt set to a human.
 
+**Commands that worked.**
+- `npm run build` foreground, then `npx next start -p <free port> &` and poll `/robots.txt`; kill the process
+  group afterwards. `next build` can fail transiently on `next/font/google` downloads — retry once.
+- Head extraction: `curl -s URL | grep -oE '<link rel="(canonical|alternate)"[^>]*>|<meta (property|name)="(og:[^"]*|twitter:image)"[^>]*>'`.
+- Lengths in code points: `node -e 'console.log([..."…"].length)'`.
+- Name/claim guards: `grep -rnE "<pattern>" <dirs>; test $? -eq 1` (exit 2 = error, never "clean").
+
 **Tools that worked / failed.**
 - PDFs without poppler: a small Python parser that decodes text streams via the fonts' ToUnicode maps.
 - No Lighthouse and no installs: headless Chrome over CDP (`scripts/measure-fonts-cwv.mjs`) with mobile emulation.
@@ -166,8 +173,26 @@ wall when fetched. State these limits in the report and hand the prompt set to a
   the verification task)_ Before pasting, check locally that every page has **exactly one**
   `application/ld+json` block, that it parses, and which node types it carries (a 10-line Node script: fetch, regex
   the script tags, `JSON.parse`, list `@graph[].@type`). Keep a node-type table per page type and assert it.
-- **Sitemap / hreflang / robots**: automated check script against the running build. _(filled in by the
-  verification task)_ Quick manual checks:
+- **Automated check** (`npm run seo:verify` = build with one retry → `next start` on a free port → wait for
+  `/robots.txt` → `node scripts/seo-check.mjs --base http://localhost:PORT` → stop; exit code propagated). The
+  checker has **its own hard-coded expectations** (locale pair table, JSON-LD node types per page type, crawler
+  rosters, public origin), never imported from the app, so a page dropped from the registry is caught. Checks:
+  1. per page × locale: 200, `<html lang>`, exactly one `<h1`, self canonical, exactly one hreflang per ka/en/x-default
+     equal to the pair table, exactly one JSON-LD block that parses with the required `@type`s, breadcrumb item URLs;
+  2. language switch: `<a href=<other locale path> hreflang lang>` and the current item with `aria-current`;
+  3. sitemap: `<loc>` set equals the expected URLs; each `<url>` has one `xhtml:link` per locale + x-default, `<lastmod>`;
+  4. OG: `og:image`, `og:image:alt` (in the page's script), `twitter:image`; image origin = public origin; each image
+     fetched as pathname against the local base → 200 `image/png`;
+  5. robots.txt effective access per bot (RFC 9309 rules below) for every roster token + an unknown bot, and the
+     `Sitemap:` line;
+  6. `llms.txt`: 200 `text/plain`, lists every URL, contains the price, no competitor names;
+  7. no wrong/legacy domain in any fetched body;
+  8. FAQPage `mainEntity` count, Offer price/currency, price visible on key pages, no competitor names in FAQ/product
+     schema.
+  **Negative controls** prove the checker bites: change one locale path in the registry (fails on canonical,
+  hreflang, switch, breadcrumb, sitemap, llms.txt), move one AI bot to the block list (fails on robots). Removing a
+  registry entry outright fails the build when pages look routes up through a throwing `route(key)`. Never commit the
+  mutations. Quick manual checks:
   - `curl -s $BASE/sitemap.xml | grep -c "<loc>"` equals pages × locales;
     `grep -o 'hreflang="[^"]*"' | sort | uniq -c` shows the same count for every locale and `x-default`.
   - Per page: `curl -s $BASE/path | grep -oE '<link rel="(canonical|alternate)"[^>]*>'` — canonical is the page

@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "seo:check": "node scripts/seo-check.mjs --base",
+    "seo:verify": "bash scripts/seo-verify.sh"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.105.4",
