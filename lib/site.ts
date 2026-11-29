@@ -14,6 +14,16 @@ export const LEGAL_ID = '404818293'
 export const CONTACT_EMAIL = 'hello@networkercrm.ge'
 
 /**
+ * One-sentence entity description (what it is, for whom, what it bundles),
+ * restating the hero copy. Used by the Organization schema and llms.txt so
+ * every machine-readable surface says the same thing.
+ */
+export const ORG_DESCRIPTION: Record<Lang, string> = {
+  ka: 'Networker CRM არის ქართული გაყიდვების გუნდებისთვის შექმნილი CRM პლატფორმა, რომელიც ერთ სისტემაში აერთიანებს ქართულ SIP ნომერს, AI-ს ყველა ზარზე, საერთო WhatsApp Inbox-ს და Meta-დან ლიდების მიღებას.',
+  en: 'Networker CRM is a CRM platform built for Georgian sales teams that bundles a Georgian SIP number, AI on every call, a shared WhatsApp inbox and Meta lead capture into one platform.',
+}
+
+/**
  * Route for each language: Georgian is the default, so it owns `/`.
  * @deprecated use `route('home').path` from `lib/routes.ts`.
  */
@@ -109,64 +119,6 @@ export function pageMetadata({ key, lang, title, description }: PageMetaInput): 
 /** JSON-LD that is safe to inline: `<` is escaped so content can never close the script tag. */
 export function jsonLd(data: unknown): string {
   return JSON.stringify(data).replace(/</g, '\\u003c')
-}
-
-/** Site-wide entities (Organization + WebSite), emitted from the root layout. */
-export function siteGraph() {
-  return {
-    '@context': 'https://schema.org',
-    '@graph': [
-      {
-        '@type': 'Organization',
-        '@id': `${SITE_URL}/#organization`,
-        name: SITE_NAME,
-        legalName: LEGAL_NAME,
-        alternateName: [LEGAL_NAME_KA, 'Networker'],
-        url: `${SITE_URL}/`,
-        logo: `${SITE_URL}/icon.svg`,
-        email: CONTACT_EMAIL,
-        taxID: LEGAL_ID,
-        address: { '@type': 'PostalAddress', addressLocality: 'Tbilisi', addressCountry: 'GE' },
-      },
-      {
-        '@type': 'WebSite',
-        '@id': `${SITE_URL}/#website`,
-        url: `${SITE_URL}/`,
-        name: SITE_NAME,
-        inLanguage: ['ka', 'en'],
-        publisher: { '@id': `${SITE_URL}/#organization` },
-      },
-    ],
-  }
-}
-
-/** The product, emitted on the home pages (per language). */
-export function softwareApplication(lang: Lang) {
-  const meta = HOME_META[lang]
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'SoftwareApplication',
-    '@id': `${SITE_URL}/#product`,
-    name: SITE_NAME,
-    url: `${SITE_URL}${LANG_PATH[lang]}`,
-    inLanguage: lang,
-    description: meta.description,
-    applicationCategory: 'BusinessApplication',
-    operatingSystem: 'Web',
-    offers: {
-      '@type': 'Offer',
-      price: '60',
-      priceCurrency: 'USD',
-      priceSpecification: {
-        '@type': 'UnitPriceSpecification',
-        price: '60',
-        priceCurrency: 'USD',
-        unitText: 'MONTH',
-        referenceQuantity: { '@type': 'QuantitativeValue', value: '1', unitText: 'user' },
-      },
-    },
-    publisher: { '@id': `${SITE_URL}/#organization` },
-  }
 }
 
 /** Site-wide default metadata (both language layouts export this; pages override what they set). */

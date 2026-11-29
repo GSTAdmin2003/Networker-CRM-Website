@@ -2,7 +2,6 @@ import { Plus_Jakarta_Sans, Inter, JetBrains_Mono } from 'next/font/google'
 import '@/app/globals.css'
 import '@/styles/landing.css'
 import type { Lang } from '@/lib/i18n'
-import { jsonLd, siteGraph } from '@/lib/site'
 
 const jakartaSans = Plus_Jakarta_Sans({
   subsets: ['latin'],
@@ -33,7 +32,6 @@ export function RootShell({ lang, children }: { lang: Lang; children: React.Reac
   return (
     <html lang={lang} className={`${jakartaSans.variable} ${inter.variable} ${jetbrainsMono.variable}`}>
       <body>
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(siteGraph()) }} />
         {children}
       </body>
     </html>

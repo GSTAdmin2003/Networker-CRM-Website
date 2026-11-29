@@ -162,7 +162,9 @@ wall when fetched. State these limits in the report and hand the prompt set to a
     font pollutes the result); waits ~1.5 s for hydration before inserting the probe node, or React may drop it.
   - Preload: `--preload /a /b [--css-grep TEXT]`.
 - **Structured data**: paste each page's JSON-LD into validator.schema.org and the Rich Results Test. _(filled in by
-  the verification task)_
+  the verification task)_ Before pasting, check locally that every page has **exactly one**
+  `application/ld+json` block, that it parses, and which node types it carries (a 10-line Node script: fetch, regex
+  the script tags, `JSON.parse`, list `@graph[].@type`). Keep a node-type table per page type and assert it.
 - **Sitemap / hreflang / robots**: automated check script against the running build. _(filled in by the
   verification task)_ Quick manual checks:
   - `curl -s $BASE/sitemap.xml | grep -c "<loc>"` equals pages × locales;
@@ -186,6 +188,12 @@ wall when fetched. State these limits in the report and hand the prompt set to a
   locale would vanish from the index.
 - **FAQPage rich results** are restricted to well-known government/health sites; FAQPage is still worth it for AI and
   entity parsing, not for a SERP feature.
+- **JSON-LD as one `@graph` per page**: pure builder functions (organization, website, webPage, product, faqPage,
+  breadcrumbList) + one server component that serialises `{"@context", "@graph"}` with `<` escaped as `\u003c`.
+  Nodes reference each other by `@id` (`<origin>/#organization`, `<url>#webpage`, `<url>#breadcrumb`). Emitting the
+  site-wide nodes from the root layout *and* page nodes from the page gives disconnected blocks; emit everything from
+  the page. Prices come from the same record as the visible price; `priceCurrency` must match the visible currency.
+  Leave out fields you can't back with visible facts (availability, ratings, address) rather than guessing.
 - **Keep the site origin in a dependency-free module** (`lib/origin`): routes, metadata and schema all import it,
   and putting it in the metadata module creates import cycles once the route registry needs it too.
 - **One route registry** (paths per locale, per-locale last-modified date, title, parent) drives canonical,
