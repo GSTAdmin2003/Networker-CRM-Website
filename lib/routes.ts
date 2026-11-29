@@ -45,7 +45,7 @@ export const ROUTES: readonly SiteRoute[] = [
   {
     key: 'crm',
     path: { ka: '/crm-sistema', en: '/en/crm-system' },
-    lastModified: { ka: '2026-09-29', en: '2026-09-29' }, // set by T7 (page not served yet)
+    lastModified: { ka: '2026-11-30', en: '2026-11-30' },
     changeFrequency: 'monthly',
     priority: 0.9,
     title: { ka: 'CRM სისტემა საქართველოში', en: 'CRM system in Georgia' },

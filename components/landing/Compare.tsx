@@ -1,6 +1,7 @@
 import { EditableText } from '@/components/cms/EditableText'
 import { Lang } from '@/lib/i18n'
 import { priceAmount } from '@/lib/content/pricing'
+import { localeHref } from '@/lib/routes'
 
 interface Props { t: (key: string) => string; lang: Lang }
 
@@ -89,6 +90,9 @@ export function Compare({ t, lang }: Props) {
             </tbody>
           </table>
         </div>
+        <p className="compare-crm-link">
+          <a href={localeHref({ to: 'crm' }, lang)}>{t('cmp_crm_link')}</a>
+        </p>
       </div>
     </section>
   )

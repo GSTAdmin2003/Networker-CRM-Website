@@ -351,6 +351,46 @@ h1.hero-headline em {
 .section { padding: 96px 0; }
 .section-tight { padding: 72px 0; }
 
+/* Contextual link under the compare table */
+.compare-crm-link { margin-top: 20px; font-weight: 600; color: var(--teal-700); }
+.compare-crm-link a:hover { text-decoration: underline; }
+
+/* Article pages (head-term page) */
+.article { padding: 48px 0 0; }
+.article h1 {
+  font-family: var(--font-head); font-weight: 800; color: var(--navy-950);
+  font-size: clamp(32px, 5vw, 48px); line-height: 1.1; letter-spacing: -0.02em; margin: 16px 0 20px;
+}
+.article h2 {
+  font-family: var(--font-head); font-weight: 700; color: var(--navy-900);
+  font-size: clamp(22px, 3vw, 28px); line-height: 1.25; margin: 48px 0 16px;
+}
+.article p, .article li, .article dd { color: var(--ink-700); line-height: 1.7; }
+.article p + p { margin-top: 12px; }
+.article ul { list-style: disc; padding-left: 22px; display: grid; gap: 8px; margin-top: 12px; }
+.article-answer { font-size: 18px; }
+.breadcrumb ol { display: flex; flex-wrap: wrap; gap: 8px; font-size: 13px; color: var(--ink-500); }
+.breadcrumb li + li::before { content: '/'; margin-right: 8px; color: var(--ink-300); }
+.breadcrumb a { color: var(--teal-700); }
+.article-takeaways { margin-top: 28px; padding: 20px 24px; border-radius: 12px; background: var(--teal-50, #F0FDFA); border: 1px solid var(--ink-150); }
+.article-takeaways-label { font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--teal-700) !important; }
+.article-dl { display: grid; gap: 14px; }
+.article-dl dt { font-weight: 700; color: var(--navy-900); }
+.article-table-wrap { overflow-x: auto; }
+.article-table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.article-table caption { caption-side: bottom; text-align: left; font-size: 12px; color: var(--ink-500); padding-top: 10px; }
+.article-table th, .article-table td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--ink-150); vertical-align: top; }
+.article-table thead th { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-500); }
+.article-table tbody th { color: var(--navy-900); font-weight: 600; }
+.price-summary { padding: 24px; border: 1px solid var(--ink-150); border-radius: 12px; background: white; }
+.price-summary-amount { font-family: var(--font-head); font-size: 24px; font-weight: 800; color: var(--navy-900) !important; }
+.price-summary-label { margin-top: 12px; font-weight: 600; }
+.article .faq { padding: 24px 0 0; }
+.article-cta { padding-top: 48px; padding-bottom: 96px; }
+.article-cta > p:first-child { font-family: var(--font-head); font-size: 22px; font-weight: 700; color: var(--navy-900); }
+.article-cta-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+.article-updated { margin-top: 32px; font-size: 13px; color: var(--ink-500) !important; }
+
 /* FAQ (native details/summary) */
 .faq-list { margin-top: 32px; border-top: 1px solid var(--ink-150); }
 .faq-item { border-bottom: 1px solid var(--ink-150); }

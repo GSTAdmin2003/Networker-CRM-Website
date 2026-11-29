@@ -27,7 +27,7 @@ Legend for "Type": **code** (do it in the repo) · **data** (needs facts from th
 | SEO-11 | Self-referencing canonical on every page; one URL version | Parse `<link rel=canonical>` per page; check www/http/trailing-slash redirects | `alternates.canonical` per page from the route registry; `metadataBase` once | code |
 | SEO-12 | 301/308 only, no chains, no internal 404s, no soft 404s | Crawl internal links; `curl -I` redirects | Real `<a href>` everywhere; `notFound()` for missing content | code |
 | SEO-13 | Look at the top-5 results to confirm intent per keyword | Manual SERP review with a target-country location | Record intent in the keyword map (§2) | framing |
-| SEO-14 | Page format matches intent (informational / commercial / transactional / navigational) | Compare each target query's intent with the page type serving it | One page per intent cluster (e.g. a dedicated head-term "how to choose" page) | code + data |
+| SEO-14 | Page format matches intent (informational / commercial / transactional / navigational) | Compare each target query's intent with the page type serving it | One page per intent cluster. For the head term ("<category> in <country>") a dedicated commercial-investigation page with a fixed block order: visible breadcrumb → H1 = head term → 2–4 sentence answer → key takeaways `<ul>` → definitions `<dl>` → selection criteria → how the product meets them → product-only criteria table → price (from the pricing record) → who it is for → FAQ → CTA → visible `<time dateTime>` last updated | code + data |
 | SEO-15 | Unique title ~50–60 chars, primary keyword near the front | Count with `[...title].length` (code points, not UTF-16 units) | `title: { absolute }` per page from one per-locale record (e.g. `HOME_META`); keep the head term in the first ~40 chars | code |
 | SEO-16 | Meta description ~140–155 chars | Same counting (`node -e` with `[...s].length`) | `description` per page and locale; interpolate the price from the pricing record, never a literal | code |
 | SEO-17 | One H1; H2/H3 mapped to secondary keywords and sub-questions | Count `<h1` in server HTML; list headings | Query-shaped H2s (e.g. "<category> pricing: …", "One <category> platform: …"); keep brand voice in the H1 if needed | code |
@@ -42,7 +42,7 @@ Legend for "Type": **code** (do it in the repo) · **data** (needs facts from th
 | SEO-26 | Linkable assets (surveys, benchmarks, calculators, templates) | — | Build when there is real data | data |
 | SEO-27 | Digital PR: data and expert commentary for press/podcasts | Mentions tracker | §6 | off-site |
 | SEO-28 | Reclaim unlinked mentions and broken backlinks; 301 dead URLs | Mentions search; 404s with inbound links | Redirects in `next.config` when URLs change | off-site |
-| SEO-29 | Route internal link equity from informational to commercial pages | Each informational page links to the commercial one | Contextual links in content modules (both directions) | code |
+| SEO-29 | Route internal link equity from informational to commercial pages | Count `href="<page path>"` in the server HTML of the home page (e.g. FAQ answer + a contextual link under a related section) and links back from the page (CTA to signup + pricing) | Contextual links with the head-term anchor in both directions, resolved per locale by one helper | code |
 | SEO-30 | Grow branded search and CTR; no intrusive pop-ups; answer above the fold | Search Console CTR by query | Modals only on user action; answer-first hero | code |
 | SEO-31 | Local pack: verified Business Profile with categories, address, hours, reviews | Maps search from the target city | §6 | off-site + data |
 | SEO-32 | Local organic: a page per core service with geo terms; NAP consistency | Titles/H1 contain the country/city term | Dedicated service page; consistent NAP in footer + schema | code + data |
@@ -83,7 +83,7 @@ Legend for "Type": **code** (do it in the repo) · **data** (needs facts from th
 | GEO-16 | Extractable blocks: lists, tables, key takeaways | Present in server HTML | `<ul>` takeaways, `<table>` with `<caption>` + `<th scope>`; FAQ answers as self-contained plain-text paragraphs | code |
 | GEO-17 | A dedicated FAQ on every core page | FAQ section + FAQPage schema from the same data: every `acceptedAnswer.text` appears verbatim (after HTML-entity decoding) in the server HTML; `mainEntity` count matches | One content module returning `{ q, a, link? }[]` per locale → a `<section id="faq" aria-labelledby><h2>` with `<details><summary><h3>q</h3></summary><p>a</p></details>` (no JS needed, answers in the HTML) and `faqPage(items)` in the page graph. Links are stored unresolved (`{ to: routeKey, hash? }`) and resolved per locale by one helper | code |
 | GEO-18 | Define industry terms in text; facts never only in images | Grep for jargon without a definition | `<dl>` definitions block | code |
-| GEO-19 | No thin pages (< 250 words); core pages 500–2,000+ | Word count inside `<main>` | Write enough real content per locale | code + data |
+| GEO-19 | No thin pages (< 250 words); core pages 500–2,000+ | Word count inside `<main>`: fetch, cut `<main>…</main>`, strip tags/entities, count tokens containing a letter (`/[\p{L}\p{N}]/u`) | Write enough real content per locale; put FAQ and CTA inside `<main>` too | code + data |
 | GEO-20 | Entity clarity: same what/who/category/difference everywhere | Compare home, About, schema, external profiles | Organization `description` from the same copy | code + data |
 | GEO-21 | Schema: Organization, FAQPage, Article, Product | Validator | `lib/schema`-style pure builders (§5) | code |
 | GEO-22 | Freshness and proof: bylines, citations, visible "last updated" | Visible `<time dateTime>` | Date from the registry | code |
@@ -188,6 +188,11 @@ wall when fetched. State these limits in the report and hand the prompt set to a
   locale would vanish from the index.
 - **FAQPage rich results** are restricted to well-known government/health sites; FAQPage is still worth it for AI and
   entity parsing, not for a SERP feature.
+- **Cannibalisation between home and a head-term page**: give them distinct intents (home = product/brand + the
+  sales-team phrase; head-term page = "what is it / how to choose" commercial investigation), link home → page with
+  the head-term anchor and page → home pricing/signup. Keep competitor claims off the new page entirely.
+- **Keep currency literals out of content modules**: build price sentences by calling the pricing formatter
+  (string concatenation, no template literals), so a `grep '\$'` on the content file stays a valid guard.
 - **FAQ copy from facts only**: write every answer from strings already on the site (features, pricing record, team,
   privacy policy) and re-read it against the source; paraphrases drift (e.g. "credentials are encrypted" becoming
   "data is encrypted"). Define jargon inline in parentheses. No competitor names in FAQ text or FAQPage.
