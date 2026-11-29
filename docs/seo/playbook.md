@@ -70,7 +70,7 @@ Legend for "Type": **code** (do it in the repo) · **data** (needs facts from th
 | GEO-3 | Classic SEO is the prerequisite (cited pages mostly rank top-10) | — | Do section 1a first | framing |
 | GEO-4 | `llms.txt` is cheap but shows little measurable effect | `curl /llms.txt` | Static route handler (below) | code |
 | GEO-5 | Being cited raises CTR; AI-referred visitors convert better | — | — | framing |
-| GEO-6 | robots.txt must not block AI search/answer bots; list them explicitly | Effective access per bot (RFC 9309, §4) | One allow-list array → one group with many `User-agent` lines; each explicit group repeats the `/api/` disallow | code |
+| GEO-6 | robots.txt must not block AI search/answer bots; list them explicitly | Effective access per bot (RFC 9309, §4) | `app/robots.ts`: `rules: [{ userAgent: '*', allow: '/', disallow: ['/api/'] }, { userAgent: ALLOWED_BOTS, allow: '/', disallow: ['/api/'] }, { userAgent: BLOCKED_BOTS, disallow: '/' }]`. An array `userAgent` is emitted as **one group with several `User-Agent` lines** (valid per RFC 9309). Roster: search (Googlebot, Bingbot, Applebot, DuckDuckBot, YandexBot), AI answer (OAI-SearchBot, ChatGPT-User, PerplexityBot, Perplexity-User, Claude-SearchBot, Claude-User, DuckAssistBot, MistralAI-User), AI training (GPTBot, ClaudeBot, anthropic-ai, Google-Extended, Applebot-Extended, CCBot, Amazonbot, meta-externalagent, cohere-ai). Opting out = moving a token to the block list; let the owner decide on training crawlers | code |
 | GEO-7 | Optional `llms.txt`: entity summary, key facts, page list | Contains every canonical URL | `app/llms.txt/route.ts` with `dynamic = 'force-static'`, generated from the registry | code |
 | GEO-8 | HTML-first: no JS-only content | `curl` vs rendered DOM text diff | Server rendering; `<details>` for FAQ instead of JS accordions | code |
 | GEO-9 | HTTPS, clean URLs, self-canonical, no chains, fast mobile | §4 checks | As SEO-5/11/12/7 | code |
@@ -172,6 +172,11 @@ wall when fetched. State these limits in the report and hand the prompt set to a
   - Per page: `curl -s $BASE/path | grep -oE '<link rel="(canonical|alternate)"[^>]*>'` — canonical is the page
     itself, the alternates are absolute and identical on both pages of a pair.
   - Next.js renders the attribute as `hrefLang` (camel case) in the HTML; parsers must match it case-insensitively.
+- **robots.txt semantics (RFC 9309)** used by the checker: a crawler picks the group(s) whose `User-agent` line
+  equals its product token (case-insensitive, exact token, not a substring of the full UA string); if several groups
+  match, their rules are combined; the `*` group applies **only** when no named group matches. Within the rules, the
+  longest matching path wins, and `Allow` wins a tie of equal length. Consequence: a bot listed in an explicit
+  group does not inherit `Disallow: /api/` from `*`; repeat it.
 - **Lighthouse**, when available: mobile preset, 3+ runs, median.
 
 ## 5. Lessons and pitfalls
