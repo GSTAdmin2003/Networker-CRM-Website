@@ -179,6 +179,32 @@ Tool: **no Lighthouse on the VM** (not installed; no dependency installs allowed
 - `posthog-js` is in `package.json` but not imported anywhere in `app/`, `components/` or `lib/` (grep) — unused dependency, no runtime cost.
 - OG image route is edge-runtime and dynamic (`ƒ`), disables static generation for that route; fine.
 
+#### 3.7 addendum — after implementation (2026-11-30, back-to-back measurement)
+
+Same harness (`scripts/measure-fonts-cwv.mjs`), Chrome 158 headless, 412×823 mobile, CPU 4×, 1.6 Mbps / 150 ms RTT,
+cache disabled, fresh context per run. Baseline = `c22035f` (main before this work), branch = this PR; both served by
+`next start` locally and measured in the same session, **5 runs per URL, interleaved** (baseline run i, then branch
+run i). Lab numbers, not field data.
+
+| URL | Build | LCP runs (ms) | Median LCP | Median CLS | Font-swap shifts | Median transfer |
+|---|---|---|---|---|---|---|
+| `/` | baseline | 1212, 1060, 1188, 1208, 1284 | 1208 ms | 0 | – | 303 KB |
+| `/` | branch | 1508, 1184, 1260, 1348, 1372 | 1348 ms | 0 | 0 | 399 KB |
+| `/en` | baseline | 1176, 948, 972, 1148, 1112 | 1112 ms | 0 | – | 302 KB |
+| `/en` | branch | 1128, 1032, 1104, 1144, 1612 | 1128 ms | 0 | 0 | 396 KB |
+
+Gate (LCP ≤ baseline + 0.2 s per locale, CLS ≤ 0.02, no font-swap-attributed shift, no run errors): **pass** on both.
+The extra ~95 KB is Noto Sans Georgian (Georgian subset ≈ 42 KB, plus two small Noto subsets ≈ 30 KB for symbols
+the brand fonts lack, e.g. arrows) and the new FAQ markup. LCP element is the hero H1 in both builds.
+
+Glyph coverage after the change (`CSS.getPlatformFontsForNode`): every Georgian glyph renders from Noto Sans Georgian
+on `/` (H1 48, hero 116, FAQ answer 179 glyphs), `/crm-sistema`, `/about`, `/privacy`, and on the English pages'
+Georgian bits (language switch "ქარ", footer legal name). Before: DejaVu Sans (system fallback).
+
+Font preload: the Georgian font is preloaded on every page, English included. A separate non-preloaded loader in the
+English layout did not help: Turbopack merges both layouts' font CSS into the shared chunk. The English pages render
+Georgian glyphs (language switch, legal name), so they download the font anyway.
+
 ### 3.8 Accessibility
 Confirmed: modal has `aria-modal`/`aria-label`; close button labelled in English only ("Close" on the ka page); success message `role="status"`. Missing: `<main>`, skip link, `aria-current` on language switch, nav label. Form `<input>`s in the contact modal and waitlist use placeholders; label association not verified in this stage (to check in the plan; I did not run axe). Colour contrast not measured.
 

@@ -169,8 +169,9 @@ wall when fetched. State these limits in the report and hand the prompt set to a
   - Glyphs: `--glyphs samples.json`; probes only the non-Latin runs (joined without spaces, or the spaces' Latin
     font pollutes the result); waits ~1.5 s for hydration before inserting the probe node, or React may drop it.
   - Preload: `--preload /a /b [--css-grep TEXT]`.
-- **Structured data**: paste each page's JSON-LD into validator.schema.org and the Rich Results Test. _(filled in by
-  the verification task)_ Before pasting, check locally that every page has **exactly one**
+- **Structured data**: validate each page type's JSON-LD with validator.schema.org (scriptable:
+  `curl -X POST https://validator.schema.org/validate --data-urlencode "html@page-ld.html"`, strip the `)]}'` prefix,
+  read `totalNumErrors` / `totalNumWarnings`) and paste the main pages into the Rich Results Test by hand. Before that, check locally that every page has **exactly one**
   `application/ld+json` block, that it parses, and which node types it carries (a 10-line Node script: fetch, regex
   the script tags, `JSON.parse`, list `@graph[].@type`). Keep a node-type table per page type and assert it.
 - **Automated check** (`npm run seo:verify` = build with one retry → `next start` on a free port → wait for
@@ -204,6 +205,17 @@ wall when fetched. State these limits in the report and hand the prompt set to a
   longest matching path wins, and `Allow` wins a tie of equal length. Consequence: a bot listed in an explicit
   group does not inherit `Disallow: /api/` from `*`; repeat it.
 - **Lighthouse**, when available: mobile preset, 3+ runs, median.
+- **Before/after CWV procedure** (the gate used for font or layout changes):
+  1. `git worktree add --detach <scratch>/baseline <base commit>`; `cp -al node_modules <scratch>/baseline/` (hard
+     links, fast; fall back to `cp -r`); build there.
+  2. Build the branch. Start both with `next start` on two free ports.
+  3. Interleave: for i in 1..5, run the harness with `--runs 1` on the baseline, then on the branch, for each locale
+     home URL (baseline with `--no-font-check` if it has no script webfont yet). Aggregate medians.
+  4. Gate: median LCP(branch) ≤ median LCP(baseline) + 0.2 s per locale; median CLS ≤ 0.02; no layout shift within
+     500 ms after the script font's `responseEnd`; no run errors. Also compare transfer bytes and the font list.
+  5. Re-run the glyph probe and the preload check on the final tree; remove the baseline worktree.
+- **Dates**: `git log --format='%h %ad' --date=format:%F -- <content files>` per locale page and compare with the
+  registry; only material changes (visible text, title, description of that locale) move a date.
 
 ## 5. Lessons and pitfalls
 
@@ -276,6 +288,9 @@ wall when fetched. State these limits in the report and hand the prompt set to a
   locale. Hand-written sitemaps drift.
 - **Name guards with substring greps bite**: a guard against a person's name also matches ordinary words that contain
   it (a short first name hidden inside a common English word). Reword, or use word boundaries.
+- **Measure what an added webfont really costs**: a variable script font from Google Fonts adds its script subset
+  (tens of KB) *and* small symbol/math subsets for characters the brand fonts lack. In practice the LCP delta was
+  within noise (~0.1 s on a throttled mobile profile) and CLS stayed 0 with `display: swap` + adjusted fallback.
 - **Development builds can fail on transient font downloads** (`next/font/google` fetches at build time); re-run once
   before debugging.
 
