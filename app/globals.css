@@ -32,3 +32,16 @@
   --color-paper: #FBFCFD;
 
 }
+
+/*
+ * Font stacks. The brand fonts are loaded with the Latin subset only; Georgian
+ * characters fall through to Noto Sans Georgian (georgian subset). The
+ * unicode ranges don't overlap, so Latin text keeps the brand fonts and every
+ * Georgian glyph gets a real webfont instead of a system fallback.
+ * `--font-georgian` is set on <html> by the root shell for every page.
+ */
+:root {
+  --ff-head: var(--font-head), var(--font-georgian), sans-serif;
+  --ff-body: var(--font-body), var(--font-georgian), sans-serif;
+  --ff-mono: var(--font-mono), var(--font-georgian), monospace;
+}

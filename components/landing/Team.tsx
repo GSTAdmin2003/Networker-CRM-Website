@@ -45,6 +45,7 @@ export function Team({ t, lang, photos }: Props) {
                   src={photos[m.id as keyof typeof photos]}
                   alt={t(m.nKey)}
                   fallback={null}
+                  sizes="(max-width: 600px) 100vw, (max-width: 960px) 50vw, 33vw"
                 />
               </div>
               <div className="team-content">

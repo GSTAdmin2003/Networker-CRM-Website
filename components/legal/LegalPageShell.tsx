@@ -26,7 +26,7 @@ export function LegalPageShell({ routeKey, lang, page }: Props) {
 
       <main id="main" className="wrap-narrow" style={{ padding: '64px 32px 96px' }}>
         <p className="text-teal-600 text-sm font-semibold tracking-wide uppercase mb-3">{page.eyebrow}</p>
-        <h1 className="text-navy-950 text-3xl md:text-4xl font-bold mb-2" style={{ fontFamily: 'var(--font-head)' }}>
+        <h1 className="text-navy-950 text-3xl md:text-4xl font-bold mb-2" style={{ fontFamily: 'var(--ff-head)' }}>
           {page.title}
         </h1>
         {page.updated && <p className="text-ink-500 text-sm mb-8">{page.updated}</p>}

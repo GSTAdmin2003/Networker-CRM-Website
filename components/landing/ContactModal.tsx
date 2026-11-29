@@ -122,7 +122,7 @@ export function ContactModal({ onClose, t, lang }: Props) {
       onClick={(e) => { if (e.target === e.currentTarget) onClose() }}
     >
       <div className="contact-panel" ref={panelRef} tabIndex={-1}>
-        <button className="contact-close" onClick={onClose} aria-label="Close">
+        <button className="contact-close" onClick={onClose} aria-label={t('close_label')}>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
             <path d="M18 6 6 18M6 6l12 12"/>
           </svg>
@@ -138,6 +138,7 @@ export function ContactModal({ onClose, t, lang }: Props) {
                 type="tel" name="phone" required
                 className="contact-input"
                 placeholder={t('contact_ph_phone')}
+                aria-label={t('contact_phone_label')}
                 autoComplete="tel"
                 maxLength={30}
               />
@@ -173,10 +174,12 @@ export function ContactModal({ onClose, t, lang }: Props) {
                 type="text" name="rep_name"
                 className="contact-input"
                 placeholder={t('contact_ph_rep_name')}
+                aria-label={t('contact_ph_rep_name')}
                 maxLength={255}
               />
               <select
                 name="rep_position"
+                aria-label={t('contact_ph_rep_position')}
                 className="contact-input contact-select"
                 value={repPosition}
                 onChange={(e) => setRepPosition(e.target.value)}
@@ -191,21 +194,25 @@ export function ContactModal({ onClose, t, lang }: Props) {
                 type="email" name="rep_email"
                 className="contact-input"
                 placeholder={t('contact_ph_rep_email')}
+                aria-label={t('contact_ph_rep_email')}
               />
               <input
                 type="text" name="company_name"
                 className="contact-input"
                 placeholder={t('contact_ph_company_name')}
+                aria-label={t('contact_ph_company_name')}
                 maxLength={255}
               />
               <input
                 type="text" name="company_id"
                 className="contact-input"
                 placeholder={t('contact_ph_company_id')}
+                aria-label={t('contact_ph_company_id')}
                 maxLength={255}
               />
               <select
                 name="industry"
+                aria-label={t('contact_ph_industry')}
                 className="contact-input contact-select"
                 value={industry}
                 onChange={(e) => setIndustry(e.target.value)}
@@ -221,6 +228,7 @@ export function ContactModal({ onClose, t, lang }: Props) {
                   type="text" name="industry_other" required
                   className="contact-input"
                   placeholder={t('contact_ph_industry_other')}
+                aria-label={t('contact_ph_industry_other')}
                   maxLength={255}
                 />
               )}

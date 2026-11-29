@@ -20,9 +20,9 @@ Legend for "Type": **code** (do it in the repo) · **data** (needs facts from th
 | SEO-4 | Skip meta keywords, stuffing, paid links, chasing a perfect lab score | `grep -rn "keywords" app lib` on metadata; read copy aloud | Don't set `metadata.keywords` | code |
 | SEO-5 | robots.txt allows public pages and CSS/JS, blocks traps, names the sitemap | `curl /robots.txt`; evaluate per bot (§4 RFC 9309) | `app/robots.ts` (`MetadataRoute.Robots`); never block `/_next/` | code |
 | SEO-6 | XML sitemap lists only 200, canonical, indexable URLs; submit it | Fetch `/sitemap.xml`, request every `<loc>`, compare with canonicals | `app/sitemap.ts` generated from one route registry; submission in §6 | code + off-site |
-| SEO-7 | LCP ≤ 2.5 s (preload hero, modern images, no render-blocking) | CDP harness / Lighthouse mobile (§4) | `next/image`, `next/font` (self-hosted, preloaded), static rendering | code |
+| SEO-7 | LCP ≤ 2.5 s (preload hero, modern images, no render-blocking) | CDP harness / Lighthouse mobile (§4) | `next/image`, `next/font` (self-hosted, preloaded), static rendering. Check the font list per page in the harness JSON: a variable script font pulls its other subsets (symbols, math, latin-ext) for characters the brand font lacks (arrows, `−`, `★`) | code |
 | SEO-8 | INP ≤ 200 ms (short tasks, few third-party scripts, small DOM) | Field data; lab: Total Blocking Time, DOM node count | Keep client components small; no unused analytics bundles | code |
-| SEO-9 | CLS ≤ 0.1 (image dimensions, reserved space, font swap without shift) | Harness: layout-shift entries + sources; font-swap attribution | `next/image` with `sizes`; `next/font` with `display: 'swap'` + `adjustFontFallback`; webfont for **every script** the page uses | code |
+| SEO-9 | CLS ≤ 0.1 (image dimensions, reserved space, font swap without shift) | Harness: layout-shift entries + sources; font-swap attribution; glyph probe per script | `next/image` with `sizes` matching the CSS grid breakpoints (a `fill` image without `sizes` defaults to `100vw` and pulls the largest srcset file); `next/font` with `display: 'swap'` (fallback metrics adjusted by default); a webfont for **every script** the page uses, added to the stacks as `var(--font-brand), var(--font-script), sans-serif` | code |
 | SEO-10 | Mobile-first, HTML-first: same text/links/schema in the server HTML | `curl -A Googlebot` and grep for body copy; build output shows `○` (static) | Server components / SSR; client components still SSR their text | code |
 | SEO-11 | Self-referencing canonical on every page; one URL version | Parse `<link rel=canonical>` per page; check www/http/trailing-slash redirects | `alternates.canonical` per page from the route registry; `metadataBase` once | code |
 | SEO-12 | 301/308 only, no chains, no internal 404s, no soft 404s | Crawl internal links; `curl -I` redirects | Real `<a href>` everywhere; `notFound()` for missing content | code |
@@ -225,6 +225,16 @@ wall when fetched. State these limits in the report and hand the prompt set to a
   → `<footer>`. Footer "Contact" should be a real `mailto:` (or page) URL; on pages with a contact form, intercept the
   click to open the form, but keep the URL for crawlers and no-JS users. Verify the interception with a CDP click
   test (modal appears, `location.href` unchanged).
+- **Non-Latin script fonts with `next/font/google`**: `subsets` only controls what is *preloaded*; the generated
+  CSS declares every subset with its `unicode-range`. Put the brand (Latin-subset) font first and the script font
+  second in each stack; ranges barely overlap, so Latin keeps the brand font and the script gets a real webfont.
+  Omit `weight` for a variable font. Expose stacks as custom properties on `:root` (`--ff-head` etc.) and replace
+  the direct `var(--font-x)` usages, including inline styles.
+- **Per-layout font preload doesn't split under Turbopack with several root layouts**: two loaders of the same
+  family (one `preload: true`, one `false`) end up in the shared CSS chunk and both layouts preload it. If the
+  secondary-locale pages render a few script glyphs anyway (language switch label, legal name), one shared loader
+  is simpler and costs nothing extra — the file is downloaded either way. Verify preloads per URL from the server HTML
+  (`<link rel="preload" as="font">`) and in `.next/server/next-font-manifest.json`.
 - **Keep the site origin in a dependency-free module** (`lib/origin`): routes, metadata and schema all import it,
   and putting it in the metadata module creates import cycles once the route registry needs it too.
 - **One route registry** (paths per locale, per-locale last-modified date, title, parent) drives canonical,
