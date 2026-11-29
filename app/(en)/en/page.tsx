@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import LandingPage from '@/components/LandingPage'
-import { HOME_META, LANG_PATH, SITE_URL, jsonLd, pageMetadata, softwareApplication } from '@/lib/site'
+import { HOME_META, jsonLd, pageMetadata, softwareApplication } from '@/lib/site'
 
 const TEAM_PHOTOS = {
   tsotne: '/team/tsotne.jpg',
@@ -8,16 +8,7 @@ const TEAM_PHOTOS = {
   levan: '/team/levan.jpg',
 }
 
-export const metadata: Metadata = pageMetadata({
-  path: LANG_PATH.en,
-  lang: 'en',
-  ...HOME_META.en,
-  languages: {
-    ka: `${SITE_URL}${LANG_PATH.ka}`,
-    en: `${SITE_URL}${LANG_PATH.en}`,
-    'x-default': `${SITE_URL}${LANG_PATH.ka}`,
-  },
-})
+export const metadata: Metadata = pageMetadata({ key: 'home', lang: 'en', ...HOME_META.en })
 
 export default function EnglishPage() {
   return (

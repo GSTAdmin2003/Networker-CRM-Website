@@ -1,16 +1,11 @@
 import type { Metadata, Viewport } from 'next'
 import type { Lang } from '@/lib/i18n'
 
-/**
- * Canonical origin of the public site. The marketing site is served at the
- * bare apex `networkercrm.ge` (www redirects to it; the CRM app lives on
- * `crm.networkercrm.ge`). Every canonical URL, sitemap entry, social preview
- * and structured-data URL is built from this ONE constant -- it used to be a
- * hard-coded `networker.ge` scattered through the layout, which is not this
- * site, so search engines were being told the canonical home is a domain that
- * does not serve it.
- */
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://networkercrm.ge').replace(/\/$/, '')
+import { SITE_URL } from '@/lib/origin'
+import { hreflang, route, type RouteKey } from '@/lib/routes'
+
+// Re-exported for existing imports; the constant lives in `lib/origin.ts`.
+export { SITE_URL }
 
 export const SITE_NAME = 'Networker CRM'
 export const LEGAL_NAME = 'LLC Networker CRM'
@@ -18,20 +13,13 @@ export const LEGAL_NAME_KA = 'შპს ნეთვორქერ სი ა�
 export const LEGAL_ID = '404818293'
 export const CONTACT_EMAIL = 'hello@networkercrm.ge'
 
-/** Route for each language: Georgian is the default, so it owns `/`. */
+/**
+ * Route for each language: Georgian is the default, so it owns `/`.
+ * @deprecated use `route('home').path` from `lib/routes.ts`.
+ */
 export const LANG_PATH: Record<Lang, string> = { ka: '/', en: '/en' }
 
 const OG_LOCALE: Record<Lang, string> = { ka: 'ka_GE', en: 'en_US' }
-
-/**
- * `lastModified` for the sitemap. Deliberately fixed dates, not `new Date()`:
- * a lastmod that changes on every request teaches crawlers to ignore it. Bump a
- * page's date when its content really changes.
- */
-export const LAST_MODIFIED = {
-  home: '2026-09-29',
-  legal: '2026-09-29',
-} as const
 
 /** Home page copy per language (title <= ~60 chars, description <= ~160). */
 export const HOME_META: Record<Lang, { title: string; description: string }> = {
@@ -53,28 +41,51 @@ export function truncate(text: string, max = 155): string {
   return clean.slice(0, max - 1).replace(/\s+\S*$/, '') + '…'
 }
 
+/**
+ * The social image per language: the only source of its URL and alt text.
+ * Both languages currently share `/opengraph-image` (rendered with English
+ * text: the edge image renderer has no Georgian font), with a localized alt.
+ */
+export const OG_IMAGE: Record<Lang, { url: string; alt: string; width: 1200; height: 630 }> = {
+  ka: {
+    url: '/opengraph-image',
+    alt: 'Networker — CRM, რომელსაც ქართული გაყიდვების გუნდები რეალურად იყენებენ.',
+    width: 1200,
+    height: 630,
+  },
+  en: {
+    url: '/opengraph-image',
+    alt: 'Networker — The CRM Georgian sales teams actually use.',
+    width: 1200,
+    height: 630,
+  },
+}
+
 interface PageMetaInput {
-  /** Path of this page, e.g. `/about`. */
-  path: string
+  /** The page, from the route registry (`lib/routes.ts`). */
+  key: RouteKey
+  lang: Lang
   title: string
   description: string
-  lang?: Lang
-  /** hreflang alternates (language -> path), for pages that exist in several languages. */
-  languages?: Partial<Record<Lang | 'x-default', string>>
 }
 
 /**
- * Full metadata for one page. Next.js replaces (not merges) nested objects such
- * as `openGraph` and `alternates` when a page sets them, so each page must
- * state them completely -- this helper is the single place that does.
+ * Full metadata for one page in one language: canonical, reciprocal hreflang
+ * (ka / en / x-default → ka), Open Graph and Twitter. Next.js replaces (not
+ * merges) nested objects such as `openGraph` and `alternates` when a page sets
+ * them, so each page must state them completely -- this helper is the single
+ * place that does. `images` is always explicit, so a segment
+ * `opengraph-image` file can never inject its own default alt.
  */
-export function pageMetadata({ path, title, description, lang = 'ka', languages }: PageMetaInput): Metadata {
+export function pageMetadata({ key, lang, title, description }: PageMetaInput): Metadata {
+  const path = route(key).path[lang]
+  const image = OG_IMAGE[lang]
   return {
     title: { absolute: title },
     description,
     alternates: {
       canonical: path,
-      ...(languages ? { languages } : {}),
+      languages: hreflang(key),
     },
     openGraph: {
       type: 'website',
@@ -84,13 +95,13 @@ export function pageMetadata({ path, title, description, lang = 'ka', languages 
       url: path,
       locale: OG_LOCALE[lang],
       alternateLocale: [OG_LOCALE[lang === 'ka' ? 'en' : 'ka']],
-      images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: HOME_META.en.title }],
+      images: [image],
     },
     twitter: {
       card: 'summary_large_image',
       title,
       description,
-      images: ['/opengraph-image'],
+      images: [image.url],
     },
   }
 }

@@ -164,7 +164,12 @@ wall when fetched. State these limits in the report and hand the prompt set to a
 - **Structured data**: paste each page's JSON-LD into validator.schema.org and the Rich Results Test. _(filled in by
   the verification task)_
 - **Sitemap / hreflang / robots**: automated check script against the running build. _(filled in by the
-  verification task)_
+  verification task)_ Quick manual checks:
+  - `curl -s $BASE/sitemap.xml | grep -c "<loc>"` equals pages × locales;
+    `grep -o 'hreflang="[^"]*"' | sort | uniq -c` shows the same count for every locale and `x-default`.
+  - Per page: `curl -s $BASE/path | grep -oE '<link rel="(canonical|alternate)"[^>]*>'` — canonical is the page
+    itself, the alternates are absolute and identical on both pages of a pair.
+  - Next.js renders the attribute as `hrefLang` (camel case) in the HTML; parsers must match it case-insensitively.
 - **Lighthouse**, when available: mobile preset, 3+ runs, median.
 
 ## 5. Lessons and pitfalls
@@ -181,6 +186,13 @@ wall when fetched. State these limits in the report and hand the prompt set to a
   locale would vanish from the index.
 - **FAQPage rich results** are restricted to well-known government/health sites; FAQPage is still worth it for AI and
   entity parsing, not for a SERP feature.
+- **Keep the site origin in a dependency-free module** (`lib/origin`): routes, metadata and schema all import it,
+  and putting it in the metadata module creates import cycles once the route registry needs it too.
+- **One route registry** (paths per locale, per-locale last-modified date, title, parent) drives canonical,
+  hreflang, sitemap, breadcrumbs, the language switch and `llms.txt`; a new page is one entry + one page file per
+  locale. Hand-written sitemaps drift.
+- **Name guards with substring greps bite**: a guard against a person's name also matches ordinary words that contain
+  it (a short first name hidden inside a common English word). Reword, or use word boundaries.
 - **Development builds can fail on transient font downloads** (`next/font/google` fetches at build time); re-run once
   before debugging.
 

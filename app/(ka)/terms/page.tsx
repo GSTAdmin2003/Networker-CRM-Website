@@ -5,7 +5,7 @@ import { TERMS_CONTENT } from '@/lib/legal-content'
 
 // Server HTML is Georgian (the default language), so the metadata is too.
 export const metadata: Metadata = pageMetadata({
-  path: '/terms',
+  key: 'terms',
   lang: 'ka',
   title: `${TERMS_CONTENT.ka.title} — Networker CRM`,
   description: truncate(TERMS_CONTENT.ka.intro),
