@@ -22,6 +22,7 @@ export function Nav({ t, lang }: Props) {
               <a href="#compare" className="nav-link">{t('nav_compare')}</a>
               <a href="#pricing" className="nav-link">{t('nav_pricing')}</a>
               <a href="#team" className="nav-link">{t('nav_team')}</a>
+              <a href="#faq" className="nav-link">{t('nav_faq')}</a>
             </div>
           </div>
           <div className="nav-right">

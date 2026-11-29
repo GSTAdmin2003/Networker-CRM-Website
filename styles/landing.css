@@ -350,6 +350,28 @@ h1.hero-headline em {
 /* ── Section scaffolding ─────────────────────────────── */
 .section { padding: 96px 0; }
 .section-tight { padding: 72px 0; }
+
+/* FAQ (native details/summary) */
+.faq-list { margin-top: 32px; border-top: 1px solid var(--ink-150); }
+.faq-item { border-bottom: 1px solid var(--ink-150); }
+.faq-item summary {
+  list-style: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 20px 0;
+}
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary::after {
+  content: '+'; flex-shrink: 0;
+  font-family: var(--font-mono); font-size: 20px; color: var(--teal-600);
+}
+.faq-item[open] summary::after { content: '−'; }
+.faq-item summary h3 {
+  font-family: var(--font-head); font-size: 17px; font-weight: 600;
+  color: var(--navy-900); line-height: 1.4;
+}
+.faq-item p { padding: 0 0 20px; color: var(--ink-700); line-height: 1.65; max-width: 70ch; }
+.faq-link { color: var(--teal-700); font-weight: 600; white-space: nowrap; }
+.faq-link:hover { text-decoration: underline; }
 .section-eyebrow {
   display: flex; align-items: center; gap: 12px;
   font-family: var(--font-mono);

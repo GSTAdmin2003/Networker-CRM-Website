@@ -76,12 +76,12 @@ Legend for "Type": **code** (do it in the repo) · **data** (needs facts from th
 | GEO-9 | HTTPS, clean URLs, self-canonical, no chains, fast mobile | §4 checks | As SEO-5/11/12/7 | code |
 | GEO-10 | Submit sitemap to Google (AI Overviews) and Bing (feeds several assistants) | Search Console / Bing WMT | §6 | off-site |
 | GEO-11 | Prompt-resolution content: answer full natural-language prompts | Run the prompt set (§2) | FAQ + dedicated pages per buyer question | code + data |
-| GEO-12 | Answer-first: 2–4 sentence answer block under the H1 and H2s | Read the first paragraph after each heading | A `<p>` directly under each H1/H2 that answers it | code |
+| GEO-12 | Answer-first: 2–4 sentence answer block under the H1 and H2s | Read the first paragraph after each heading | A `<p>` directly under each H1/H2 that answers it; in a FAQ, the first sentence of every answer answers the question on its own ("Yes. …", "<Product> costs …") | code |
 | GEO-13 | Topic clusters: pillar + sub-pages for each buyer sub-question | Internal-link graph | Route registry + content modules | code + data |
 | GEO-14 | Original data, verifiable stats, real examples, comparison tables | Sources present? | Comparison tables with `<caption>` (what the numbers are, "check vendors' sites"), `<th scope="col|row">`, and a source URL + checked date per cell; never copy unsourced competitor claims into FAQ, schema or llms.txt | data |
 | GEO-15 | Strict heading hierarchy; H2/H3 phrased as sub-questions | Heading outline | Question-shaped H2/H3 | code |
-| GEO-16 | Extractable blocks: lists, tables, key takeaways | Present in server HTML | `<ul>` takeaways, `<table>` with `<caption>` + `<th scope>` | code |
-| GEO-17 | A dedicated FAQ on every core page | FAQ section + FAQPage schema from the same data | One content module → HTML and JSON-LD | code |
+| GEO-16 | Extractable blocks: lists, tables, key takeaways | Present in server HTML | `<ul>` takeaways, `<table>` with `<caption>` + `<th scope>`; FAQ answers as self-contained plain-text paragraphs | code |
+| GEO-17 | A dedicated FAQ on every core page | FAQ section + FAQPage schema from the same data: every `acceptedAnswer.text` appears verbatim (after HTML-entity decoding) in the server HTML; `mainEntity` count matches | One content module returning `{ q, a, link? }[]` per locale → a `<section id="faq" aria-labelledby><h2>` with `<details><summary><h3>q</h3></summary><p>a</p></details>` (no JS needed, answers in the HTML) and `faqPage(items)` in the page graph. Links are stored unresolved (`{ to: routeKey, hash? }`) and resolved per locale by one helper | code |
 | GEO-18 | Define industry terms in text; facts never only in images | Grep for jargon without a definition | `<dl>` definitions block | code |
 | GEO-19 | No thin pages (< 250 words); core pages 500–2,000+ | Word count inside `<main>` | Write enough real content per locale | code + data |
 | GEO-20 | Entity clarity: same what/who/category/difference everywhere | Compare home, About, schema, external profiles | Organization `description` from the same copy | code + data |
@@ -188,6 +188,9 @@ wall when fetched. State these limits in the report and hand the prompt set to a
   locale would vanish from the index.
 - **FAQPage rich results** are restricted to well-known government/health sites; FAQPage is still worth it for AI and
   entity parsing, not for a SERP feature.
+- **FAQ copy from facts only**: write every answer from strings already on the site (features, pricing record, team,
+  privacy policy) and re-read it against the source; paraphrases drift (e.g. "credentials are encrypted" becoming
+  "data is encrypted"). Define jargon inline in parentheses. No competitor names in FAQ text or FAQPage.
 - **One pricing record with tokens, never literals**: strings carry `{amount}`, `{price}`, `{priceLine}` and the
   translation function resolves them from the record; components render amount/included/add-ons from it too. A
   grep for the literal (`\$ ?<n>|\b<n>\b` minus the record file) must come back with no price usages. Watch the

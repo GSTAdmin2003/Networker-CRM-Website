@@ -2,7 +2,9 @@ import type { Metadata } from 'next'
 import LandingPage from '@/components/LandingPage'
 import { JsonLd } from '@/components/JsonLd'
 import { HOME_META, pageMetadata } from '@/lib/site'
-import { baseGraph, softwareApplication } from '@/lib/schema'
+import { baseGraph, faqPage, softwareApplication } from '@/lib/schema'
+import { homeFaq } from '@/lib/content/faq'
+import { absUrl, route } from '@/lib/routes'
 
 const TEAM_PHOTOS = {
   tsotne: '/team/tsotne.jpg',
@@ -16,7 +18,7 @@ export const metadata: Metadata = pageMetadata({ key: 'home', lang: 'ka', ...HOM
 export default function Page() {
   return (
     <>
-      <JsonLd graph={[...baseGraph('home', 'ka', HOME_META.ka.title), softwareApplication('ka', HOME_META.ka.description)]} />
+      <JsonLd graph={[...baseGraph('home', 'ka', HOME_META.ka.title), softwareApplication('ka', HOME_META.ka.description), faqPage(homeFaq('ka'), absUrl(route('home').path.ka))]} />
       <LandingPage photos={TEAM_PHOTOS} lang="ka" />
     </>
   )

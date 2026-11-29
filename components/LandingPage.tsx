@@ -11,6 +11,8 @@ import { Team } from '@/components/landing/Team'
 import { Waitlist } from '@/components/landing/Waitlist'
 import { Footer } from '@/components/landing/Footer'
 import { ContactModal } from '@/components/landing/ContactModal'
+import { Faq } from '@/components/landing/Faq'
+import { homeFaq } from '@/lib/content/faq'
 import { SkipLink } from '@/components/site/SkipLink'
 
 interface Props {
@@ -39,6 +41,7 @@ export default function LandingPage({ photos, lang }: Props) {
         <Compare t={t} lang={lang} />
         <Pricing t={t} lang={lang} />
         <Team t={t} lang={lang} photos={photos} />
+        <Faq id="faq" lang={lang} eyebrow={t('faq_eyebrow')} heading={t('faq_title')} items={homeFaq(lang)} />
         <Waitlist t={t} lang={lang} onContactClick={openContact} />
       </main>
       <Footer t={t} lang={lang} onContactClick={openContact} />
