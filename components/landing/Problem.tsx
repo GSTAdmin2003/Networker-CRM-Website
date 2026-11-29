@@ -12,7 +12,13 @@ export function Problem({ t, lang }: Props) {
             <span className="section-eyebrow-num">01</span>
             <EditableText cmsKey={`problem_eyebrow_${lang}`} html={t('problem_eyebrow')} />
           </div>
-          <div className="problem-stat">50<span className="problem-stat-pct">%</span></div>
+          {/* Decorative clock instead of an unsourced percentage. TODO(CTO): reinstate a figure only with a source URL + year. */}
+          <div className="problem-stat" aria-hidden="true">
+            <svg width="0.8em" height="0.8em" viewBox="0 0 24 24" fill="none" stroke="var(--teal-400)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M12 6v6l4 2" />
+            </svg>
+          </div>
           <div className="problem-stat-caption">
             <EditableText cmsKey={`problem_caption_${lang}`} html={t('problem_caption')} />
           </div>

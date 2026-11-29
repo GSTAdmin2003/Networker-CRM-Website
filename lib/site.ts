@@ -1,16 +1,12 @@
 import type { Metadata, Viewport } from 'next'
 import type { Lang } from '@/lib/i18n'
 
-/**
- * Canonical origin of the public site. The marketing site is served at the
- * bare apex `networkercrm.ge` (www redirects to it; the CRM app lives on
- * `crm.networkercrm.ge`). Every canonical URL, sitemap entry, social preview
- * and structured-data URL is built from this ONE constant -- it used to be a
- * hard-coded `networker.ge` scattered through the layout, which is not this
- * site, so search engines were being told the canonical home is a domain that
- * does not serve it.
- */
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://networkercrm.ge').replace(/\/$/, '')
+import { SITE_URL } from '@/lib/origin'
+import { hreflang, route, type RouteKey } from '@/lib/routes'
+import { priceText } from '@/lib/content/pricing'
+
+// Re-exported for existing imports; the constant lives in `lib/origin.ts`.
+export { SITE_URL }
 
 export const SITE_NAME = 'Networker CRM'
 export const LEGAL_NAME = 'LLC Networker CRM'
@@ -18,32 +14,31 @@ export const LEGAL_NAME_KA = 'შპს ნეთვორქერ სი ა�
 export const LEGAL_ID = '404818293'
 export const CONTACT_EMAIL = 'hello@networkercrm.ge'
 
-/** Route for each language: Georgian is the default, so it owns `/`. */
-export const LANG_PATH: Record<Lang, string> = { ka: '/', en: '/en' }
+/**
+ * One-sentence entity description (what it is, for whom, what it bundles),
+ * restating the hero copy. Used by the Organization schema and llms.txt so
+ * every machine-readable surface says the same thing.
+ */
+export const ORG_DESCRIPTION: Record<Lang, string> = {
+  ka: 'Networker CRM არის ქართული გაყიდვების გუნდებისთვის შექმნილი CRM პლატფორმა, რომელიც ერთ სისტემაში აერთიანებს ქართულ SIP ნომერს, AI-ს ყველა ზარზე, საერთო WhatsApp Inbox-ს და Meta-დან ლიდების მიღებას.',
+  en: 'Networker CRM is a CRM platform built for Georgian sales teams that bundles a Georgian SIP number, AI on every call, a shared WhatsApp inbox and Meta lead capture into one platform.',
+}
 
 const OG_LOCALE: Record<Lang, string> = { ka: 'ka_GE', en: 'en_US' }
 
 /**
- * `lastModified` for the sitemap. Deliberately fixed dates, not `new Date()`:
- * a lastmod that changes on every request teaches crawlers to ignore it. Bump a
- * page's date when its content really changes.
+ * Home page title/description per language. Keyword first, brand first in the
+ * title (title <= 60 characters, description 140-160), price from the pricing
+ * record.
  */
-export const LAST_MODIFIED = {
-  home: '2026-09-29',
-  legal: '2026-09-29',
-} as const
-
-/** Home page copy per language (title <= ~60 chars, description <= ~160). */
 export const HOME_META: Record<Lang, { title: string; description: string }> = {
   ka: {
-    title: 'Networker CRM — CRM ქართული გაყიდვების გუნდებისთვის',
-    description:
-      'ქართული SIP ნომერი, AI ყველა ზარზე, საერთო WhatsApp Inbox და Meta-დან ლიდების მიღება — ერთ პლატფორმაზე. $60 მომხმარებელზე თვეში, ყველაფერი შედის.',
+    title: 'Networker CRM — CRM სისტემა გაყიდვების გუნდებისთვის',
+    description: `CRM სისტემა ქართული გაყიდვების გუნდებისთვის: ქართული SIP ნომერი, AI ყველა ზარზე, საერთო WhatsApp Inbox და Meta ლიდები. ${priceText('ka')}.`,
   },
   en: {
-    title: 'Networker CRM — AI-powered CRM for Georgian sales teams',
-    description:
-      'Georgian SIP number, AI on every call, shared WhatsApp inbox, and Meta lead capture. $60/user/month, everything included.',
+    title: 'Networker CRM — Sales CRM for teams in Georgia',
+    description: `Sales CRM for teams in Georgia: a Georgian SIP number, AI on every call, a shared WhatsApp inbox and Meta lead capture. ${priceText('en')}.`,
   },
 }
 
@@ -53,28 +48,41 @@ export function truncate(text: string, max = 155): string {
   return clean.slice(0, max - 1).replace(/\s+\S*$/, '') + '…'
 }
 
+/**
+ * The social image per language: the only source of its URL and alt text.
+ * `/og/ka` (Georgian) and `/og/en` (English) are rendered by
+ * `app/og/[lang]/route.tsx`; the alt is the headline the image shows.
+ */
+export const OG_IMAGE: Record<Lang, { url: string; alt: string; width: 1200; height: 630 }> = {
+  ka: { url: '/og/ka', alt: HOME_META.ka.title, width: 1200, height: 630 },
+  en: { url: '/og/en', alt: HOME_META.en.title, width: 1200, height: 630 },
+}
+
 interface PageMetaInput {
-  /** Path of this page, e.g. `/about`. */
-  path: string
+  /** The page, from the route registry (`lib/routes.ts`). */
+  key: RouteKey
+  lang: Lang
   title: string
   description: string
-  lang?: Lang
-  /** hreflang alternates (language -> path), for pages that exist in several languages. */
-  languages?: Partial<Record<Lang | 'x-default', string>>
 }
 
 /**
- * Full metadata for one page. Next.js replaces (not merges) nested objects such
- * as `openGraph` and `alternates` when a page sets them, so each page must
- * state them completely -- this helper is the single place that does.
+ * Full metadata for one page in one language: canonical, reciprocal hreflang
+ * (ka / en / x-default → ka), Open Graph and Twitter. Next.js replaces (not
+ * merges) nested objects such as `openGraph` and `alternates` when a page sets
+ * them, so each page must state them completely -- this helper is the single
+ * place that does. `images` is always explicit, so a segment
+ * `opengraph-image` file can never inject its own default alt.
  */
-export function pageMetadata({ path, title, description, lang = 'ka', languages }: PageMetaInput): Metadata {
+export function pageMetadata({ key, lang, title, description }: PageMetaInput): Metadata {
+  const path = route(key).path[lang]
+  const image = OG_IMAGE[lang]
   return {
     title: { absolute: title },
     description,
     alternates: {
       canonical: path,
-      ...(languages ? { languages } : {}),
+      languages: hreflang(key),
     },
     openGraph: {
       type: 'website',
@@ -84,13 +92,13 @@ export function pageMetadata({ path, title, description, lang = 'ka', languages 
       url: path,
       locale: OG_LOCALE[lang],
       alternateLocale: [OG_LOCALE[lang === 'ka' ? 'en' : 'ka']],
-      images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: HOME_META.en.title }],
+      images: [image],
     },
     twitter: {
       card: 'summary_large_image',
       title,
       description,
-      images: ['/opengraph-image'],
+      images: [image.url],
     },
   }
 }
@@ -98,64 +106,6 @@ export function pageMetadata({ path, title, description, lang = 'ka', languages 
 /** JSON-LD that is safe to inline: `<` is escaped so content can never close the script tag. */
 export function jsonLd(data: unknown): string {
   return JSON.stringify(data).replace(/</g, '\\u003c')
-}
-
-/** Site-wide entities (Organization + WebSite), emitted from the root layout. */
-export function siteGraph() {
-  return {
-    '@context': 'https://schema.org',
-    '@graph': [
-      {
-        '@type': 'Organization',
-        '@id': `${SITE_URL}/#organization`,
-        name: SITE_NAME,
-        legalName: LEGAL_NAME,
-        alternateName: [LEGAL_NAME_KA, 'Networker'],
-        url: `${SITE_URL}/`,
-        logo: `${SITE_URL}/icon.svg`,
-        email: CONTACT_EMAIL,
-        taxID: LEGAL_ID,
-        address: { '@type': 'PostalAddress', addressLocality: 'Tbilisi', addressCountry: 'GE' },
-      },
-      {
-        '@type': 'WebSite',
-        '@id': `${SITE_URL}/#website`,
-        url: `${SITE_URL}/`,
-        name: SITE_NAME,
-        inLanguage: ['ka', 'en'],
-        publisher: { '@id': `${SITE_URL}/#organization` },
-      },
-    ],
-  }
-}
-
-/** The product, emitted on the home pages (per language). */
-export function softwareApplication(lang: Lang) {
-  const meta = HOME_META[lang]
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'SoftwareApplication',
-    '@id': `${SITE_URL}/#product`,
-    name: SITE_NAME,
-    url: `${SITE_URL}${LANG_PATH[lang]}`,
-    inLanguage: lang,
-    description: meta.description,
-    applicationCategory: 'BusinessApplication',
-    operatingSystem: 'Web',
-    offers: {
-      '@type': 'Offer',
-      price: '60',
-      priceCurrency: 'USD',
-      priceSpecification: {
-        '@type': 'UnitPriceSpecification',
-        price: '60',
-        priceCurrency: 'USD',
-        unitText: 'MONTH',
-        referenceQuantity: { '@type': 'QuantitativeValue', value: '1', unitText: 'user' },
-      },
-    },
-    publisher: { '@id': `${SITE_URL}/#organization` },
-  }
 }
 
 /** Site-wide default metadata (both language layouts export this; pages override what they set). */

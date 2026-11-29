@@ -1,6 +1,10 @@
 import type { Metadata } from 'next'
 import LandingPage from '@/components/LandingPage'
-import { HOME_META, LANG_PATH, SITE_URL, jsonLd, pageMetadata, softwareApplication } from '@/lib/site'
+import { JsonLd } from '@/components/JsonLd'
+import { HOME_META, pageMetadata } from '@/lib/site'
+import { baseGraph, faqPage, softwareApplication } from '@/lib/schema'
+import { homeFaq } from '@/lib/content/faq'
+import { absUrl, route } from '@/lib/routes'
 
 const TEAM_PHOTOS = {
   tsotne: '/team/tsotne.jpg',
@@ -9,22 +13,13 @@ const TEAM_PHOTOS = {
 }
 
 // Georgian is the default language and owns `/`; the English version is `/en`.
-export const metadata: Metadata = pageMetadata({
-  path: LANG_PATH.ka,
-  lang: 'ka',
-  ...HOME_META.ka,
-  languages: {
-    ka: `${SITE_URL}${LANG_PATH.ka}`,
-    en: `${SITE_URL}${LANG_PATH.en}`,
-    'x-default': `${SITE_URL}${LANG_PATH.ka}`,
-  },
-})
+export const metadata: Metadata = pageMetadata({ key: 'home', lang: 'ka', ...HOME_META.ka })
 
 export default function Page() {
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(softwareApplication('ka')) }} />
-      <LandingPage photos={TEAM_PHOTOS} initialLang="ka" />
+      <JsonLd graph={[...baseGraph('home', 'ka', HOME_META.ka.title), softwareApplication('ka', HOME_META.ka.description), faqPage(homeFaq('ka'), absUrl(route('home').path.ka))]} />
+      <LandingPage photos={TEAM_PHOTOS} lang="ka" />
     </>
   )
 }

@@ -1,32 +1,19 @@
 import type { MetadataRoute } from 'next'
-import { LANG_PATH, LAST_MODIFIED, SITE_URL } from '@/lib/site'
+import { LANGS, ROUTES, absUrl, hreflang } from '@/lib/routes'
 
-/** Absolute URL for a path; the home page is the bare origin, matching its canonical and hreflang. */
-const abs = (path: string) => (path === '/' ? SITE_URL : `${SITE_URL}${path}`)
-
+/**
+ * One entry per page per language, generated from the route registry. Every
+ * entry lists the full set of language alternates (ka / en / x-default), so
+ * search engines see each pair from both sides.
+ */
 export default function sitemap(): MetadataRoute.Sitemap {
-  // The home page exists in two languages at two URLs; each lists the other as
-  // its alternate so search engines serve the right one.
-  const homeAlternates = {
-    languages: { ka: abs(LANG_PATH.ka), en: abs(LANG_PATH.en), 'x-default': abs(LANG_PATH.ka) },
-  }
-  return [
-    {
-      url: abs(LANG_PATH.ka),
-      lastModified: LAST_MODIFIED.home,
-      changeFrequency: 'weekly',
-      priority: 1,
-      alternates: homeAlternates,
-    },
-    {
-      url: abs(LANG_PATH.en),
-      lastModified: LAST_MODIFIED.home,
-      changeFrequency: 'weekly',
-      priority: 0.9,
-      alternates: homeAlternates,
-    },
-    { url: abs('/about'), lastModified: LAST_MODIFIED.legal, changeFrequency: 'monthly', priority: 0.6 },
-    { url: abs('/privacy'), lastModified: LAST_MODIFIED.legal, changeFrequency: 'yearly', priority: 0.3 },
-    { url: abs('/terms'), lastModified: LAST_MODIFIED.legal, changeFrequency: 'yearly', priority: 0.3 },
-  ]
+  return ROUTES.flatMap((r) =>
+    LANGS.map((lang) => ({
+      url: absUrl(r.path[lang]),
+      lastModified: r.lastModified[lang],
+      changeFrequency: r.changeFrequency,
+      priority: lang === 'ka' ? r.priority : Math.round(r.priority * 0.9 * 10) / 10,
+      alternates: { languages: hreflang(r.key) },
+    })),
+  )
 }
