@@ -18,7 +18,7 @@ export default function TermsPage() {
   return (
     <>
       <JsonLd graph={baseGraph(META.key, META.lang, META.title)} />
-      <LegalPageShell content={TERMS_CONTENT} />
+      <LegalPageShell routeKey={META.key} lang={META.lang} page={TERMS_CONTENT.ka} />
     </>
   )
 }

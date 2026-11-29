@@ -18,7 +18,7 @@ export default function AboutPage() {
   return (
     <>
       <JsonLd graph={baseGraph(META.key, META.lang, META.title)} />
-      <LegalPageShell content={ABOUT_CONTENT} />
+      <LegalPageShell routeKey={META.key} lang={META.lang} page={ABOUT_CONTENT.ka} />
     </>
   )
 }

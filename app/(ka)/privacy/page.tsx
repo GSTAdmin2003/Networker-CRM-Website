@@ -18,7 +18,7 @@ export default function PrivacyPage() {
   return (
     <>
       <JsonLd graph={baseGraph(META.key, META.lang, META.title)} />
-      <LegalPageShell content={PRIVACY_CONTENT} />
+      <LegalPageShell routeKey={META.key} lang={META.lang} page={PRIVACY_CONTENT.ka} />
     </>
   )
 }

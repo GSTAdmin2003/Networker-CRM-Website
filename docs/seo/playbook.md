@@ -48,7 +48,7 @@ Legend for "Type": **code** (do it in the repo) · **data** (needs facts from th
 | SEO-32 | Local organic: a page per core service with geo terms; NAP consistency | Titles/H1 contain the country/city term | Dedicated service page; consistent NAP in footer + schema | code + data |
 | SEO-33 | Citations and "best of" lists | Search "best <category> in <country>" lists | §6 | off-site |
 | SEO-34 | Country signal: ccTLD, or language subfolders on a gTLD | Domain + URL structure | Locale subfolder for the secondary language; never a cookie/toggle | code |
-| SEO-35 | Reciprocal hreflang with self-reference and x-default | Parse hreflang on every pair, both directions + sitemap `xhtml:link` | `alternates.languages` from the registry, plus sitemap `alternates` | code |
+| SEO-35 | Reciprocal hreflang with self-reference and x-default | Parse hreflang on every pair, both directions + sitemap `xhtml:link` | `alternates.languages` from the registry, plus sitemap `alternates`. Secondary pages (About, legal) need their own twin URLs too: one shared server-rendered shell taking `{ routeKey, lang, page }`, and one thin `page.tsx` per locale | code |
 | SEO-36 | No forced IP/Accept-Language redirects; a crawlable language selector | `curl` with different `Accept-Language`; in the **server HTML** the switcher is `<a href="<equivalent URL>" hreflang lang>` and the current item has `aria-current` | A `LangSwitch({ routeKey, lang })` component rendering `<Link href={route.path[l]} hrefLang={l} lang={l} aria-current>` for every locale, used by every page header; no middleware redirect, no stored preference | code |
 | SEO-37 | LocalBusiness JSON-LD (most specific subtype) with NAP, geo, hours, sameAs | Validator | Only with real data; otherwise Organization + TODO | data |
 | SEO-38 | Native-language keyword research, not literal translation | Keyword map per locale with SERP intent notes | Per-locale copy, not machine translation | code + data |
@@ -194,6 +194,9 @@ wall when fetched. State these limits in the report and hand the prompt set to a
   site-wide nodes from the root layout *and* page nodes from the page gives disconnected blocks; emit everything from
   the page. Prices come from the same record as the visible price; `priceCurrency` must match the visible currency.
   Leave out fields you can't back with visible facts (availability, ratings, address) rather than guessing.
+- **An in-page language toggle hides a whole language**: secondary pages that switch language with client state
+  serve only the default language to crawlers. Every locale gets its own URL, even for legal pages; their shell
+  becomes a server component (no `'use client'`, no storage reads, no hydration mismatch).
 - **Never use a stored-preference redirect for language** (localStorage/cookie → `router.replace`): it hides
   the page a link pointed to, can loop with crawlers that keep storage, and makes the URL no longer decide the
   language. Links to the equivalent URL are enough.
