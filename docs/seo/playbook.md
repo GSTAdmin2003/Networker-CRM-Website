@@ -49,7 +49,7 @@ Legend for "Type": **code** (do it in the repo) · **data** (needs facts from th
 | SEO-33 | Citations and "best of" lists | Search "best <category> in <country>" lists | §6 | off-site |
 | SEO-34 | Country signal: ccTLD, or language subfolders on a gTLD | Domain + URL structure | Locale subfolder for the secondary language; never a cookie/toggle | code |
 | SEO-35 | Reciprocal hreflang with self-reference and x-default | Parse hreflang on every pair, both directions + sitemap `xhtml:link` | `alternates.languages` from the registry, plus sitemap `alternates` | code |
-| SEO-36 | No forced IP/Accept-Language redirects; a crawlable language selector | `curl` with different `Accept-Language`; switcher is `<a href hreflang>` | `<Link href={equivalent} hrefLang lang aria-current>`; no middleware redirect | code |
+| SEO-36 | No forced IP/Accept-Language redirects; a crawlable language selector | `curl` with different `Accept-Language`; in the **server HTML** the switcher is `<a href="<equivalent URL>" hreflang lang>` and the current item has `aria-current` | A `LangSwitch({ routeKey, lang })` component rendering `<Link href={route.path[l]} hrefLang={l} lang={l} aria-current>` for every locale, used by every page header; no middleware redirect, no stored preference | code |
 | SEO-37 | LocalBusiness JSON-LD (most specific subtype) with NAP, geo, hours, sameAs | Validator | Only with real data; otherwise Organization + TODO | data |
 | SEO-38 | Native-language keyword research, not literal translation | Keyword map per locale with SERP intent notes | Per-locale copy, not machine translation | code + data |
 | SEO-39 | Local proof: local currency, regulations, testimonials; no doorway pages | Price shown in local currency? | Show local currency only when billing policy is known | data |
@@ -194,6 +194,13 @@ wall when fetched. State these limits in the report and hand the prompt set to a
   site-wide nodes from the root layout *and* page nodes from the page gives disconnected blocks; emit everything from
   the page. Prices come from the same record as the visible price; `priceCurrency` must match the visible currency.
   Leave out fields you can't back with visible facts (availability, ratings, address) rather than guessing.
+- **Never use a stored-preference redirect for language** (localStorage/cookie → `router.replace`): it hides
+  the page a link pointed to, can loop with crawlers that keep storage, and makes the URL no longer decide the
+  language. Links to the equivalent URL are enough.
+- **Semantic shell**: a skip link as the first focusable element → `<header><nav aria-label>` → `<main id="main">`
+  → `<footer>`. Footer "Contact" should be a real `mailto:` (or page) URL; on pages with a contact form, intercept the
+  click to open the form, but keep the URL for crawlers and no-JS users. Verify the interception with a CDP click
+  test (modal appears, `location.href` unchanged).
 - **Keep the site origin in a dependency-free module** (`lib/origin`): routes, metadata and schema all import it,
   and putting it in the metadata module creates import cycles once the route registry needs it too.
 - **One route registry** (paths per locale, per-locale last-modified date, title, parent) drives canonical,

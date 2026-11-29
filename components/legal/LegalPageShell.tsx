@@ -115,7 +115,7 @@ export function LegalPageShell({ content }: Props) {
 
       <Footer
         t={(key: string) => I18N[lang][key] ?? key}
-        onContactClick={() => { window.location.href = '/#waitlist' }}
+        lang={lang}
       />
     </>
   )

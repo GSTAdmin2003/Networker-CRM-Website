@@ -16,7 +16,7 @@ export default function EnglishPage() {
   return (
     <>
       <JsonLd graph={[...baseGraph('home', 'en', HOME_META.en.title), softwareApplication('en', HOME_META.en.description)]} />
-      <LandingPage photos={TEAM_PHOTOS} initialLang="en" />
+      <LandingPage photos={TEAM_PHOTOS} lang="en" />
     </>
   )
 }

@@ -103,6 +103,10 @@ export const I18N: Record<Lang, Record<string, string>> = {
     footer_about: 'About',
     footer_privacy: 'Privacy Policy',
     footer_terms: 'Terms and Conditions',
+    skip_link: 'Skip to content',
+    nav_label: 'Main',
+    lang_label: 'Language',
+    close_label: 'Close',
     footer_copy: '© 2026 Networker CRM · შპს ნეთვორქერ სი არ ემ (LLC Networker CRM) · ID 404818293 · Tbilisi, Georgia · Confidential',
   },
   ka: {
@@ -204,6 +208,10 @@ export const I18N: Record<Lang, Record<string, string>> = {
     footer_about: 'ჩვენ შესახებ',
     footer_privacy: 'კონფიდენციალურობის პოლიტიკა',
     footer_terms: 'წესები და პირობები',
+    skip_link: 'მთავარ შინაარსზე გადასვლა',
+    nav_label: 'მთავარი ნავიგაცია',
+    lang_label: 'ენა',
+    close_label: 'დახურვა',
     footer_copy: '© 2026 Networker CRM · შპს ნეთვორქერ სი არ ემ · ID 404818293 · თბილისი, საქართველო · კონფიდენციალური',
   },
 }

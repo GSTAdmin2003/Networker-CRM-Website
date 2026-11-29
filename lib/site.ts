@@ -23,12 +23,6 @@ export const ORG_DESCRIPTION: Record<Lang, string> = {
   en: 'Networker CRM is a CRM platform built for Georgian sales teams that bundles a Georgian SIP number, AI on every call, a shared WhatsApp inbox and Meta lead capture into one platform.',
 }
 
-/**
- * Route for each language: Georgian is the default, so it owns `/`.
- * @deprecated use `route('home').path` from `lib/routes.ts`.
- */
-export const LANG_PATH: Record<Lang, string> = { ka: '/', en: '/en' }
-
 const OG_LOCALE: Record<Lang, string> = { ka: 'ka_GE', en: 'en_US' }
 
 /** Home page copy per language (title <= ~60 chars, description <= ~160). */

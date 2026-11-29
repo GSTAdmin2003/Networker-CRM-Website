@@ -119,6 +119,16 @@ button { font: inherit; cursor: pointer; border: none; background: none; color: 
   transition: all 0.15s;
 }
 .lang-btn:hover { color: var(--navy-900); }
+a.lang-btn { text-decoration: none; }
+
+/* Skip link: off-screen until focused */
+.skip-link {
+  position: absolute; left: 12px; top: -48px; z-index: 1000;
+  padding: 8px 14px; border-radius: 8px;
+  background: var(--navy-900); color: white; font-size: 14px; font-weight: 600;
+  transition: top 0.15s;
+}
+.skip-link:focus { top: 12px; }
 .lang-btn.active {
   background: white;
   color: var(--navy-900);
