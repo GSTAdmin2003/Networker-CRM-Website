@@ -91,7 +91,7 @@ visible main text, title or description. Header/footer, fonts, JSON-LD, CSS and 
 
 - FAQPage markup does not produce a Google rich result for this kind of site (restricted since 2023); it is there
   for AI/entity parsing.
-- No LocalBusiness schema until a public street address and phone exist; `sameAs`, `telephone`, `foundingDate` and a
-  raster logo are TODO(CTO) in `lib/schema.ts`.
+- No LocalBusiness schema until a public street address and phone exist; `sameAs`, `telephone` and `foundingDate` are
+  TODO(CTO) in `lib/schema.ts`. The Organization logo is `public/logo.png` (512x512, rendered from `app/icon.svg`).
 - The default Next.js 404 page has no site layout; it is `noindex`, which is what matters.
 - All Georgian copy was drafted from existing site strings; a native speaker should review it.
