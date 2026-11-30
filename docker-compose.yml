@@ -6,8 +6,9 @@
 # /opt/crm/deploy/Caddyfile.hetzner's own "site block to APPEND" comment
 # for the established pattern this follows).
 #
-# Deploy: docker compose --env-file .env build --build-arg-file... (see
-# deploy.sh) && docker compose --env-file .env up -d
+# Deploy: bash deploy.sh (see docs/DEPLOY.md). It runs
+# `docker compose --env-file .env build` (build args below are read from
+# .env) and then `docker compose --env-file .env up -d`.
 
 services:
   web:
