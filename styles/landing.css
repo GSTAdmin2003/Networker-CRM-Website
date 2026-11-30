@@ -109,7 +109,7 @@ button { font: inherit; cursor: pointer; border: none; background: none; color: 
 }
 .lang-btn {
   padding: 0 10px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.04em;
   color: var(--ink-500);
@@ -226,7 +226,7 @@ html[lang="ka"] h1.hero-headline { font-size: clamp(36px, 5.6vw, 64px); }
   .section-tight { padding: 48px 0; }
   .hero { padding: 48px 0 48px; }
 
-  .eyebrow { font-size: 10px; padding: 4px 10px; margin-bottom: 20px; }
+  .eyebrow { font-size: 12px; padding: 4px 10px; margin-bottom: 20px; }
   .hero-sub { font-size: 16px; margin-bottom: 28px; }
   .hero-meta { gap: 14px; margin-top: 40px; padding-top: 24px; font-size: 12px; }
   .hero-actions { width: 100%; }
@@ -239,16 +239,16 @@ html[lang="ka"] h1.hero-headline { font-size: clamp(36px, 5.6vw, 64px); }
   .problem-text h2 { font-size: clamp(24px, 7vw, 32px); }
   .problem-text p { font-size: 15px; }
   .problem-stat { font-size: clamp(88px, 30vw, 140px); }
-  .problem-stat-caption { font-size: 11px; }
+  .problem-stat-caption { font-size: 12px; }
 
   .feature { padding: 28px 22px; min-height: auto; }
   .feature-vis { margin: 0 -22px 22px; height: 130px; }
   .feature-title { font-size: 19px; }
   .feature-desc { font-size: 14px; }
-  .feature-num { margin-bottom: 20px; font-size: 10px; }
+  .feature-num { margin-bottom: 20px; font-size: 12px; }
 
   .compare-table th, .compare-table td { padding: 14px 16px; }
-  .compare-tag { font-size: 10px; padding: 5px 10px; }
+  .compare-tag { font-size: 12px; padding: 5px 10px; }
 
   .pricing-card { padding: 28px 22px; gap: 28px; }
   .pricing-amount-num { font-size: 64px; }
@@ -257,7 +257,7 @@ html[lang="ka"] h1.hero-headline { font-size: clamp(36px, 5.6vw, 64px); }
   .pricing-headline { font-size: 17px; }
   .pricing-sub { font-size: 14px; }
   .pricing-incl { grid-template-columns: 1fr; gap: 10px; }
-  .pricing-foot { font-size: 11px; margin-top: 24px; }
+  .pricing-foot { font-size: 12px; margin-top: 24px; }
 
   .team-content { padding: 18px 20px 22px; }
   .team-name { font-size: 16px; }
@@ -268,18 +268,26 @@ html[lang="ka"] h1.hero-headline { font-size: clamp(36px, 5.6vw, 64px); }
   .waitlist-sub { font-size: 15px; margin-bottom: 28px; }
   .waitlist-form { gap: 8px; }
   .wl-input, .wl-submit { height: 44px; font-size: 16px; }
-  .wl-foot { font-size: 10px; gap: 16px; margin-top: 20px; }
+  .wl-foot { font-size: 12px; gap: 16px; margin-top: 20px; }
   .wl-success { padding: 22px 24px; gap: 14px; flex-direction: column; align-items: flex-start; text-align: left; }
 
   .footer-inner { gap: 20px; }
   .footer-meta { gap: 18px; font-size: 12.5px; }
-  .footer-copy { font-size: 10px; margin-top: 24px; }
+  .footer-copy { font-size: 12px; margin-top: 24px; }
+}
+
+/* Touch targets on mobile: >= 40-44px tall hit areas (WCAG 2.5.8 / iOS HIG) */
+@media (max-width: 640px) {
+  .nav-logo { min-height: 44px; }
+  .lang-switch { height: 40px; }
+  .lang-btn { min-width: 40px; justify-content: center; }
+  footer a { display: inline-flex; align-items: center; min-height: 44px; }
+  .faq-link { display: inline-flex; align-items: center; min-height: 44px; }
 }
 
 @media (max-width: 420px) {
   .nav-logo-name { font-size: 14px; }
-  .lang-switch { height: 28px; }
-  .lang-btn { padding: 0 8px; font-size: 10px; }
+  .lang-btn { padding: 0 8px; font-size: 12px; }
   .hero-actions { flex-direction: column; align-items: stretch; }
   .hero-actions .btn { width: 100%; }
   .problem-list li { font-size: 13.5px; }
@@ -307,7 +315,7 @@ html[lang="ka"] h1.hero-headline { font-size: clamp(36px, 5.6vw, 64px); }
 .eyebrow {
   display: inline-flex; align-items: center; gap: 10px;
   font-family: var(--ff-mono);
-  font-size: 11px; font-weight: 500;
+  font-size: 12px; font-weight: 500;
   letter-spacing: 0.06em;
   color: var(--teal-700);
   background: var(--teal-50);
@@ -414,7 +422,7 @@ h1.hero-headline em {
 .article-table { width: 100%; border-collapse: collapse; font-size: 15px; }
 .article-table caption { caption-side: bottom; text-align: left; font-size: 12px; color: var(--ink-500); padding-top: 10px; }
 .article-table th, .article-table td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--ink-150); vertical-align: top; }
-.article-table thead th { font-family: var(--ff-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-500); }
+.article-table thead th { font-family: var(--ff-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-500); }
 .article-table tbody th { color: var(--navy-900); font-weight: 600; }
 .price-summary { padding: 24px; border: 1px solid var(--ink-150); border-radius: 12px; background: white; }
 .price-summary-amount { font-family: var(--ff-head); font-size: 24px; font-weight: 800; color: var(--navy-900) !important; }
@@ -449,7 +457,7 @@ h1.hero-headline em {
 .section-eyebrow {
   display: flex; align-items: center; gap: 12px;
   font-family: var(--ff-mono);
-  font-size: 11px; font-weight: 500;
+  font-size: 12px; font-weight: 500;
   letter-spacing: 0.08em;
   color: var(--ink-500);
   text-transform: uppercase;
@@ -580,7 +588,7 @@ h1.hero-headline em {
 }
 .feature-num {
   font-family: var(--ff-mono);
-  font-size: 11px; color: var(--ink-400);
+  font-size: 12px; color: var(--ink-400);
   letter-spacing: 0.08em;
   margin-bottom: 28px;
 }
@@ -799,7 +807,7 @@ h1.hero-headline em {
   background: var(--navy-900); color: white;
   border-radius: 999px;
   font-family: var(--ff-mono);
-  font-size: 11px; font-weight: 500;
+  font-size: 12px; font-weight: 500;
   letter-spacing: 0.04em;
 }
 .compare-tag span { color: var(--teal-400); }
@@ -823,7 +831,7 @@ h1.hero-headline em {
 .compare-table tr:last-child th, .compare-table tr:last-child td { border-bottom: none; }
 .compare-table thead th {
   background: var(--ink-50);
-  font-size: 11px;
+  font-size: 12px;
   font-family: var(--ff-mono);
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -892,7 +900,7 @@ caption.compare-caption {
 .pricing-tag {
   display: inline-flex;
   font-family: var(--ff-mono);
-  font-size: 10px; letter-spacing: 0.1em;
+  font-size: 12px; letter-spacing: 0.1em;
   color: var(--teal-700); background: var(--teal-50);
   border: 1px solid rgba(13,148,136,0.2);
   padding: 4px 10px; border-radius: 999px;
@@ -992,7 +1000,7 @@ caption.compare-caption {
 .team-card:nth-child(3) .team-photo-initials { background: var(--navy-700); }
 .team-photo-hint {
   font-family: var(--ff-mono);
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--ink-400);
@@ -1008,7 +1016,7 @@ caption.compare-caption {
 }
 .team-role {
   font-family: var(--ff-mono);
-  font-size: 11px; color: var(--teal-700);
+  font-size: 12px; color: var(--teal-700);
   letter-spacing: 0.06em; text-transform: uppercase;
   margin-bottom: 14px;
 }
@@ -1037,7 +1045,7 @@ caption.compare-caption {
 .waitlist-eyebrow {
   display: inline-flex; align-items: center; gap: 8px;
   font-family: var(--ff-mono);
-  font-size: 11px; color: var(--teal-400);
+  font-size: 12px; color: var(--teal-400);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   margin-bottom: 24px;
@@ -1103,7 +1111,7 @@ caption.compare-caption {
 .wl-foot {
   margin-top: 24px;
   font-family: var(--ff-mono);
-  font-size: 11px;
+  font-size: 12px;
   color: rgba(255,255,255,0.4);
   letter-spacing: 0.06em;
   display: flex; gap: 24px; justify-content: center; flex-wrap: wrap;
@@ -1149,7 +1157,7 @@ footer {
 }
 .footer-brand-sub {
   font-family: var(--ff-mono);
-  font-size: 10px; color: var(--ink-400);
+  font-size: 12px; color: var(--ink-400);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   margin-top: 2px;
@@ -1166,7 +1174,7 @@ footer {
 .footer-meta button:hover { color: var(--navy-900); }
 .footer-copy {
   font-family: var(--ff-mono);
-  font-size: 11px; color: var(--ink-400);
+  font-size: 12px; color: var(--ink-400);
   margin-top: 32px;
   letter-spacing: 0.04em;
 }
@@ -1213,7 +1221,7 @@ footer {
 .contact-close:hover { background: rgba(255,255,255,0.12); color: white; }
 .contact-eyebrow {
   font-family: var(--ff-mono);
-  font-size: 10px; letter-spacing: 0.1em;
+  font-size: 12px; letter-spacing: 0.1em;
   color: var(--teal-400); text-transform: uppercase;
   margin-bottom: 10px;
 }
@@ -1384,7 +1392,7 @@ footer {
   .pricing-sub { font-size: 13.5px; }
   .pricing-incl { gap: 8px 14px; }
   .pricing-incl-item { font-size: 13px; gap: 8px; }
-  .pricing-foot { font-size: 11px; flex-wrap: wrap; gap: 10px 20px; margin-top: 20px; }
+  .pricing-foot { font-size: 12px; flex-wrap: wrap; gap: 10px 20px; margin-top: 20px; }
 
   /* Team */
   .team-grid { gap: 14px; }
@@ -1407,8 +1415,7 @@ footer {
   /* Nav */
   .nav-inner { gap: 6px; }
   .nav-logo-name { font-size: 13px; }
-  .lang-switch { height: 26px; }
-  .lang-btn { padding: 0 7px; font-size: 10px; }
+  .lang-btn { padding: 0 7px; font-size: 12px; }
   .nav-cta { height: 30px; padding: 0 8px; font-size: 11.5px; }
 
   /* Hero */
@@ -1455,15 +1462,15 @@ footer {
   .vis-pipe-value { font-size: 8px; }
 
   /* Compare */
-  .compare-table th, .compare-table td { padding: 9px 8px; font-size: 11px; }
+  .compare-table th, .compare-table td { padding: 9px 8px; font-size: 12px; }
   .compare-prod { font-size: 12px; }
-  .compare-cell-y, .compare-cell-n, .compare-cell-addon { font-size: 11px; }
+  .compare-cell-y, .compare-cell-n, .compare-cell-addon { font-size: 12px; }
 
   /* Pricing */
   .pricing-card { padding: 18px 14px; gap: 20px; }
   .pricing-amount-num { font-size: 48px; }
   .pricing-amount-cur { font-size: 18px; }
-  .pricing-tag { font-size: 9px; }
+  .pricing-tag { font-size: 12px; }
   .pricing-headline { font-size: 15px; }
   .pricing-sub { font-size: 13px; }
   .pricing-incl-item { font-size: 12.5px; }
