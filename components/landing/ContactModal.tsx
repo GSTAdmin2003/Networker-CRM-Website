@@ -20,6 +20,11 @@ const POSITION_LABELS: Record<Lang, string[]> = {
   ka: ['დამფუძნებელი / მფლობელი', 'დირექტორი', 'გაყიდვების მენეჯერი', 'გაყიდვების წარმომადგენელი', 'ბუღალტერი', 'ოპერაციები', 'სხვა'],
 }
 
+const FOCUSABLE =
+  'a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])'
+// Placeholder colour: 0.55 white gives >= 5.2:1 on the panel (see landing.css).
+const PLACEHOLDER_COLOR = 'rgba(255,255,255,0.55)'
+
 interface Props {
   onClose: () => void
   t: (key: string) => string
@@ -36,8 +41,33 @@ export function ContactModal({ onClose, t, lang }: Props) {
   const panelRef = useRef<HTMLDivElement>(null)
   const abortRef = useRef<AbortController | null>(null)
 
+  // Keep the latest onClose without re-running the mount effect: the parent
+  // passes an inline arrow, and re-running would steal focus on every render.
+  const onCloseRef = useRef(onClose)
+  useEffect(() => { onCloseRef.current = onClose }, [onClose])
+
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { onCloseRef.current(); return }
+      if (e.key !== 'Tab') return
+      const panel = panelRef.current
+      if (!panel) return
+      // Trap Tab / Shift+Tab inside the aria-modal dialog.
+      const focusable = Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE))
+        .filter((el) => !el.hasAttribute('disabled') && el.getClientRects().length > 0)
+      if (focusable.length === 0) { e.preventDefault(); panel.focus(); return }
+      const first = focusable[0]
+      const last = focusable[focusable.length - 1]
+      const active = document.activeElement
+      if (e.shiftKey) {
+        if (active === first || active === panel || !panel.contains(active)) {
+          e.preventDefault(); last.focus()
+        }
+      } else if (active === last || !panel.contains(active)) {
+        e.preventDefault(); first.focus()
+      }
+    }
     document.addEventListener('keydown', onKey)
     document.body.style.overflow = 'hidden'
     panelRef.current?.focus()
@@ -45,8 +75,10 @@ export function ContactModal({ onClose, t, lang }: Props) {
       document.removeEventListener('keydown', onKey)
       document.body.style.overflow = ''
       abortRef.current?.abort()
+      // Return focus to whatever opened the modal.
+      if (opener?.isConnected) opener.focus()
     }
-  }, [onClose])
+  }, [])
 
   async function handlePhase1(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -172,6 +204,7 @@ export function ContactModal({ onClose, t, lang }: Props) {
             <form className="contact-form" onSubmit={handlePhase2} noValidate>
               <input
                 type="text" name="rep_name"
+                autoComplete="name"
                 className="contact-input"
                 placeholder={t('contact_ph_rep_name')}
                 aria-label={t('contact_ph_rep_name')}
@@ -183,7 +216,7 @@ export function ContactModal({ onClose, t, lang }: Props) {
                 className="contact-input contact-select"
                 value={repPosition}
                 onChange={(e) => setRepPosition(e.target.value)}
-                style={{ color: repPosition ? 'white' : 'rgba(255,255,255,0.32)' }}
+                style={{ color: repPosition ? 'white' : PLACEHOLDER_COLOR }}
               >
                 <option value="">{t('contact_ph_rep_position')}</option>
                 {positions.map(({ value, label }) => (
@@ -192,12 +225,14 @@ export function ContactModal({ onClose, t, lang }: Props) {
               </select>
               <input
                 type="email" name="rep_email"
+                autoComplete="email"
                 className="contact-input"
                 placeholder={t('contact_ph_rep_email')}
                 aria-label={t('contact_ph_rep_email')}
               />
               <input
                 type="text" name="company_name"
+                autoComplete="organization"
                 className="contact-input"
                 placeholder={t('contact_ph_company_name')}
                 aria-label={t('contact_ph_company_name')}
@@ -216,7 +251,7 @@ export function ContactModal({ onClose, t, lang }: Props) {
                 className="contact-input contact-select"
                 value={industry}
                 onChange={(e) => setIndustry(e.target.value)}
-                style={{ color: industry ? 'white' : 'rgba(255,255,255,0.32)' }}
+                style={{ color: industry ? 'white' : PLACEHOLDER_COLOR }}
               >
                 <option value="">{t('contact_ph_industry')}</option>
                 {industries.map(({ value, label }) => (
@@ -228,7 +263,7 @@ export function ContactModal({ onClose, t, lang }: Props) {
                   type="text" name="industry_other" required
                   className="contact-input"
                   placeholder={t('contact_ph_industry_other')}
-                aria-label={t('contact_ph_industry_other')}
+                  aria-label={t('contact_ph_industry_other')}
                   maxLength={255}
                 />
               )}
