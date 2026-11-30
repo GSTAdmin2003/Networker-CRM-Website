@@ -229,7 +229,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Networker CRM',
     description: 'The CRM Georgian sales teams actually use.',
-    url: 'https://networker.ge',
+    url: 'https://networkercrm.ge',
     siteName: 'Networker',
     locale: 'en_US',
     type: 'website',
@@ -2078,7 +2078,7 @@ Inside `RootLayout`, add before `{children}`:
       applicationCategory: 'BusinessApplication',
       description: 'AI-powered CRM for Georgian sales teams. Built-in telephony, Georgian transcription, shared WhatsApp inbox.',
       offers: { '@type': 'Offer', price: '60', priceCurrency: 'USD', priceSpecification: { '@type': 'UnitPriceSpecification', price: '60', priceCurrency: 'USD', unitText: 'MONTH' } },
-      publisher: { '@type': 'Organization', name: 'Networker', url: 'https://networker.ge' },
+      publisher: { '@type': 'Organization', name: 'Networker', url: 'https://networkercrm.ge' },
     }),
   }}
 />

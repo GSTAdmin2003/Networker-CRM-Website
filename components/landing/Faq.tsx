@@ -1,5 +1,5 @@
 import type { Lang } from '@/lib/i18n'
-import type { FaqItem } from '@/lib/content/faq'
+import { faqItemId, type FaqItem } from '@/lib/content/faq'
 import { localeHref } from '@/lib/routes'
 
 export interface FaqProps {
@@ -28,8 +28,8 @@ export function Faq({ id, lang, eyebrow, heading, items }: FaqProps) {
         )}
         <h2 className="section-title" id={headingId}>{heading}</h2>
         <div className="faq-list">
-          {items.map((item) => (
-            <details key={item.q} className="faq-item">
+          {items.map((item, i) => (
+            <details key={item.q} id={faqItemId(i, id)} className="faq-item">
               <summary>
                 <h3>{item.q}</h3>
               </summary>
