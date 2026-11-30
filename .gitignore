@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# deploy.sh rollback marker (prod box only)
+.deploy-prev-commit
