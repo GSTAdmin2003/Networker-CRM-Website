@@ -1219,6 +1219,7 @@ footer {
   transition: background 0.15s, color 0.15s;
 }
 .contact-close:hover { background: rgba(255,255,255,0.12); color: white; }
+@media (max-width: 640px) { .contact-close { width: 44px; height: 44px; } }
 .contact-eyebrow {
   font-family: var(--ff-mono);
   font-size: 12px; letter-spacing: 0.1em;

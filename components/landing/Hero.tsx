@@ -24,7 +24,7 @@ export function Hero({ t, lang }: Props) {
         <div className="hero-actions">
           <a href="#waitlist" className="btn btn-primary">
             <span dangerouslySetInnerHTML={{ __html: t('hero_cta_primary') }} />
-            <svg className="btn-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            <svg aria-hidden="true" className="btn-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
           </a>
           <a href="#solution" className="btn btn-secondary">
             <span dangerouslySetInnerHTML={{ __html: t('hero_cta_secondary') }} />
@@ -33,7 +33,7 @@ export function Hero({ t, lang }: Props) {
         <div className="hero-meta">
           {(['hero_meta_1','hero_meta_2','hero_meta_3'] as const).map((k) => (
             <div key={k} className="hero-meta-item">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+              <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
               <span dangerouslySetInnerHTML={{ __html: t(k) }} />
             </div>
           ))}

@@ -63,7 +63,7 @@ export function CrmPage({ lang }: { lang: Lang }) {
 
         <section aria-labelledby="table">
           <h2 id="table">{c.table.h2}</h2>
-          <div className="article-table-wrap">
+          <div className="article-table-wrap" tabIndex={0} role="region" aria-label={c.table.caption}>
             <table className="article-table">
               <caption>{c.table.caption}</caption>
               <thead>

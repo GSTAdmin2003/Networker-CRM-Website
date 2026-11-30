@@ -34,7 +34,7 @@ export function Compare({ t, lang }: Props) {
             <span>{priceAmount()}</span>&nbsp;<EditableText cmsKey={`cmp_tag_${lang}`} html={t('cmp_tag')} />
           </div>
         </div>
-        <div className="compare-table-wrap">
+        <div className="compare-table-wrap" tabIndex={0} role="region" aria-label={t('cmp_title')}>
           {/* TODO(CTO): every competitor cell (price and feature) needs a source URL and a checked date, or the row is removed. Not reused in the FAQ, CRM page, llms.txt or JSON-LD. */}
           <table className="compare-table">
             <caption className="compare-caption">{t('cmp_caption')}</caption>
