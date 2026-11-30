@@ -47,8 +47,8 @@ export function Features({ t, lang }: Props) {
             <div className="feature-num">02 / 04</div>
             <div className="feature-vis">
               <div className="vis-ai">
-                <div className="vis-ai-line"><span className="vis-ai-spk">REP</span><span>&#x201C;გადავუგზავნი წინადადებას ხუთშაბათამდე.&#x201D;</span></div>
-                <div className="vis-ai-line"><span className="vis-ai-spk">LEAD</span><span>&#x201C;კარგი, ველოდები. ბიუჯეტი დადასტურდა.&#x201D;</span></div>
+                <div className="vis-ai-line"><span className="vis-ai-spk">{t('vis_rep')}</span><span>&#x201C;{t('feat_2_rep')}&#x201D;</span></div>
+                <div className="vis-ai-line"><span className="vis-ai-spk">{t('vis_lead')}</span><span>&#x201C;{t('feat_2_lead')}&#x201D;</span></div>
                 <div className="vis-ai-action">
                   <span className="vis-ai-tag">AI</span>
                   <span dangerouslySetInnerHTML={{ __html: t('feat_2_action') }} />

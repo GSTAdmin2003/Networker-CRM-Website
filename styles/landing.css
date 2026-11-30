@@ -689,7 +689,7 @@ h1.hero-headline em {
   height: 100%;
 }
 .vis-ai-line { display: flex; gap: 8px; align-items: baseline; }
-.vis-ai-spk { color: var(--ink-400); font-weight: 500; width: 32px; flex-shrink: 0; }
+.vis-ai-spk { color: var(--ink-400); font-weight: 500; min-width: 32px; flex-shrink: 0; white-space: nowrap; }
 .vis-ai-action {
   margin-top: 6px;
   padding: 8px 10px;
