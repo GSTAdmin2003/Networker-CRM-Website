@@ -63,7 +63,7 @@ export const ROUTES: readonly SiteRoute[] = [
   {
     key: 'privacy',
     path: { ka: '/privacy', en: '/en/privacy' },
-    lastModified: { ka: '2026-09-29', en: '2026-11-30' },
+    lastModified: { ka: '2026-09-29', en: '2026-09-29' },
     changeFrequency: 'yearly',
     priority: 0.3,
     title: { ka: 'კონფიდენციალურობის პოლიტიკა', en: 'Privacy Policy' },
@@ -72,7 +72,7 @@ export const ROUTES: readonly SiteRoute[] = [
   {
     key: 'terms',
     path: { ka: '/terms', en: '/en/terms' },
-    lastModified: { ka: '2026-09-29', en: '2026-11-30' },
+    lastModified: { ka: '2026-09-29', en: '2026-09-29' },
     changeFrequency: 'yearly',
     priority: 0.3,
     title: { ka: 'წესები და პირობები', en: 'Terms and Conditions' },
