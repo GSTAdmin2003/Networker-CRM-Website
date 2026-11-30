@@ -38,6 +38,13 @@ export function ContactModal({ onClose, t, lang }: Props) {
   const [repPosition, setRepPosition] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  // Map an API error code to a translated message; unknown codes and network
+  // failures fall back to the generic contact_error text.
+  const errorText = (code?: unknown) => {
+    const key = `contact_error_${code}`
+    const msg = typeof code === 'string' ? t(key) : key
+    return msg === key ? t('contact_error') : msg
+  }
   const panelRef = useRef<HTMLDivElement>(null)
   const abortRef = useRef<AbortController | null>(null)
 
@@ -95,12 +102,12 @@ export function ContactModal({ onClose, t, lang }: Props) {
         signal: abortRef.current.signal,
       })
       const data = await res.json()
-      if (!res.ok) throw new Error(data.error ?? 'Something went wrong')
+      if (!res.ok) { setError(errorText(data.code)); return }
       setContactId(data.id)
       setPhase('2')
     } catch (err: unknown) {
       if (err instanceof Error && err.name === 'AbortError') return
-      setError(err instanceof Error ? err.message : 'Something went wrong')
+      setError(t('contact_error'))
     } finally {
       setLoading(false)
     }
@@ -108,7 +115,7 @@ export function ContactModal({ onClose, t, lang }: Props) {
 
   async function handlePhase2(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    if (!contactId) { setError('Something went wrong'); return }
+    if (!contactId) { setError(t('contact_error')); return }
     setError('')
     setLoading(true)
     const form = e.currentTarget
@@ -132,11 +139,11 @@ export function ContactModal({ onClose, t, lang }: Props) {
         signal: abortRef.current.signal,
       })
       const data = await res.json()
-      if (!res.ok) throw new Error(data.error ?? 'Something went wrong')
+      if (!res.ok) { setError(errorText(data.code)); return }
       onClose()
     } catch (err: unknown) {
       if (err instanceof Error && err.name === 'AbortError') return
-      setError(err instanceof Error ? err.message : 'Something went wrong')
+      setError(t('contact_error'))
     } finally {
       setLoading(false)
     }
