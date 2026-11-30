@@ -32,8 +32,8 @@ export function organization(lang: Lang): Node {
     alternateName: [LEGAL_NAME_KA, 'Networker'],
     description: ORG_DESCRIPTION[lang],
     url: `${SITE_URL}/`,
-    // TODO(CTO): a square raster logo (PNG >= 112 px); Google prefers it over SVG.
-    logo: `${SITE_URL}/icon.svg`,
+    // Square 512x512 PNG rendered from app/icon.svg; Google wants a raster logo (>= 112 px).
+    logo: `${SITE_URL}/logo.png`,
     email: CONTACT_EMAIL,
     taxID: LEGAL_ID,
     // TODO(CTO): streetAddress, postalCode (and then LocalBusiness) once a public address exists.
