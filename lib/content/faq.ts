@@ -17,6 +17,13 @@ export interface FaqItem {
   link?: FaqLink & { label: string }
 }
 
+/**
+ * Stable fragment id of the n-th FAQ item (0-based index) inside the FAQ
+ * section `sectionId`: `faq-1`, `faq-2`, ... Same scheme in ka and en, used by
+ * the `<details>` elements, the FAQPage JSON-LD Question `@id`s and llms.txt.
+ */
+export const faqItemId = (index: number, sectionId = 'faq') => `${sectionId}-${index + 1}`
+
 const list = (items: readonly string[]) => items.join(', ')
 
 export function homeFaq(lang: Lang): FaqItem[] {

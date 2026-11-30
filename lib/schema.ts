@@ -10,6 +10,7 @@
 import { I18N, type Lang } from '@/lib/i18n'
 import { SITE_URL } from '@/lib/origin'
 import { PRICING } from '@/lib/content/pricing'
+import { faqItemId } from '@/lib/content/faq'
 import { absUrl, route, type RouteKey } from '@/lib/routes'
 import { CONTACT_EMAIL, LEGAL_ID, LEGAL_NAME, LEGAL_NAME_KA, ORG_DESCRIPTION, SITE_NAME } from '@/lib/site'
 
@@ -78,6 +79,14 @@ export function webPage(key: RouteKey, lang: Lang, name: string): Node {
   }
 }
 
+/**
+ * Offer.priceValidUntil: 31 December of the next calendar year, computed at
+ * build time so a rebuild keeps it in the future (Google flags past dates).
+ */
+function priceValidUntil(now = new Date()): string {
+  return `${now.getUTCFullYear() + 1}-12-31`
+}
+
 export function softwareApplication(lang: Lang, description: string): Node {
   const home = pageUrl('home', lang)
   const price = String(PRICING.amount)
@@ -105,7 +114,9 @@ export function softwareApplication(lang: Lang, description: string): Node {
         unitCode: 'MON',
         referenceQuantity: { '@type': 'QuantitativeValue', value: 1, unitText: 'user' },
       },
-      // TODO(CTO): availability, priceValidUntil, eligibleRegion once the beta pricing status is confirmed.
+      availability: 'https://schema.org/InStock',
+      priceValidUntil: priceValidUntil(),
+      // TODO(CTO): eligibleRegion once the beta pricing status is confirmed.
     },
     publisher: { '@id': ORG_ID },
   }
@@ -116,8 +127,9 @@ export function faqPage(items: readonly { q: string; a: string }[], url: string)
     '@type': 'FAQPage',
     '@id': `${url}#faq`,
     url,
-    mainEntity: items.map((it) => ({
+    mainEntity: items.map((it, i) => ({
       '@type': 'Question',
+      '@id': `${url}#${faqItemId(i)}`,
       name: it.q,
       acceptedAnswer: { '@type': 'Answer', text: it.a },
     })),

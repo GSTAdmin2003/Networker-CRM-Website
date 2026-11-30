@@ -1,6 +1,6 @@
 import { I18N, type Lang } from '@/lib/i18n'
 import { PRICING, priceLine } from '@/lib/content/pricing'
-import { homeFaq } from '@/lib/content/faq'
+import { faqItemId, homeFaq } from '@/lib/content/faq'
 import { LANGS, ROUTES, absUrl, localeHref } from '@/lib/routes'
 import { CONTACT_EMAIL, LEGAL_ID, LEGAL_NAME, LEGAL_NAME_KA, ORG_DESCRIPTION, SITE_NAME } from '@/lib/site'
 
@@ -31,7 +31,6 @@ const LABELS: Record<Lang, { section: string; facts: string; pages: string; faq:
 
 function section(lang: Lang): string {
   const l = LABELS[lang]
-  const faqUrl = absUrl(localeHref({ to: 'home', hash: 'faq' }, lang))
   return [
     `## ${l.section}`,
     '',
@@ -55,7 +54,7 @@ function section(lang: Lang): string {
     '',
     `### ${l.faq}`,
     '',
-    ...homeFaq(lang).map((item) => `- [${item.q}](${faqUrl})`),
+    ...homeFaq(lang).map((item, i) => `- [${item.q}](${absUrl(localeHref({ to: 'home', hash: faqItemId(i) }, lang))})`),
     '',
   ].join('\n')
 }

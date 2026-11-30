@@ -143,6 +143,17 @@ for (const path of ['/', '/en']) {
   check(`${path} FAQPage has 10 questions`, faq?.mainEntity?.length === 10, String(faq?.mainEntity?.length))
   const offer = pageGraphs[path]?.find((n) => n['@type'] === 'SoftwareApplication')?.offers
   check(`${path} Offer price 60 USD`, offer?.price === '60' && offer?.priceCurrency === 'USD', JSON.stringify(offer && { price: offer.price, cur: offer.priceCurrency }))
+  check(`${path} Offer InStock`, offer?.availability === 'https://schema.org/InStock', offer?.availability)
+  const today = new Date().toISOString().slice(0, 10)
+  check(`${path} Offer priceValidUntil in the future`, /^\d{4}-\d{2}-\d{2}$/.test(offer?.priceValidUntil || '') && offer.priceValidUntil > today, offer?.priceValidUntil)
+  // every Question has its own @id whose fragment exists as an element id on the page
+  const html = bodies.find(([p]) => p === path)?.[1] || ''
+  const qIds = (faq?.mainEntity || []).map((q) => q['@id'])
+  check(`${path} FAQ Question @ids distinct`, qIds.length > 0 && new Set(qIds).size === qIds.length, qIds.join(' '))
+  for (const qid of qIds) {
+    const frag = String(qid).split('#')[1]
+    check(`${path} FAQ anchor #${frag} on page`, String(qid).startsWith(abs(path) + '#') && html.includes(`id="${frag}"`), qid)
+  }
 }
 for (const [path, graph] of Object.entries(pageGraphs)) {
   const text = JSON.stringify(graph.filter((n) => n['@type'] === 'FAQPage' || n['@type'] === 'SoftwareApplication'))
@@ -235,6 +246,12 @@ function allowed(robots, token, path) {
   check('llms.txt 200 text/plain', status === 200 && type.startsWith('text/plain'), `${status} ${type}`)
   for (const p of Object.values(PAIRS).flatMap((x) => [x.ka, x.en])) check(`llms.txt lists ${abs(p)}`, text.includes(`(${abs(p)})`))
   check('llms.txt has $60', text.includes('$60'))
+  // each FAQ entry links to its own item anchor (faq-1..n), never the shared #faq
+  for (const p of [PAIRS.home.ka, PAIRS.home.en]) {
+    const prefix = p === '/' ? `${ORIGIN}/#faq` : `${abs(p)}#faq`
+    const links = [...text.matchAll(/\]\(([^)]+)\)/g)].map((m) => m[1]).filter((u) => u.startsWith(prefix))
+    check(`llms.txt ${p} FAQ links per item`, links.length === 10 && new Set(links).size === 10 && links.every((u) => /#faq-\d+$/.test(u)), links.join(' '))
+  }
   check('llms.txt no competitor names', !COMPETITORS.test(text))
 }
 
