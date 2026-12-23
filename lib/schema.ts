@@ -9,7 +9,7 @@
  */
 import { I18N, type Lang } from '@/lib/i18n'
 import { SITE_URL } from '@/lib/origin'
-import { PRICING } from '@/lib/content/pricing'
+import { PRODUCT } from '@/lib/content/product'
 import { faqItemId } from '@/lib/content/faq'
 import { absUrl, route, type RouteKey } from '@/lib/routes'
 import { CONTACT_EMAIL, LEGAL_ID, LEGAL_NAME, LEGAL_NAME_KA, ORG_DESCRIPTION, SITE_NAME } from '@/lib/site'
@@ -79,17 +79,8 @@ export function webPage(key: RouteKey, lang: Lang, name: string): Node {
   }
 }
 
-/**
- * Offer.priceValidUntil: 31 December of the next calendar year, computed at
- * build time so a rebuild keeps it in the future (Google flags past dates).
- */
-function priceValidUntil(now = new Date()): string {
-  return `${now.getUTCFullYear() + 1}-12-31`
-}
-
 export function softwareApplication(lang: Lang, description: string): Node {
   const home = pageUrl('home', lang)
-  const price = String(PRICING.amount)
   return {
     '@type': 'SoftwareApplication',
     '@id': PRODUCT_ID,
@@ -99,25 +90,7 @@ export function softwareApplication(lang: Lang, description: string): Node {
     description,
     applicationCategory: 'BusinessApplication',
     operatingSystem: 'Web',
-    featureList: [...PRICING.included[lang]],
-    offers: {
-      '@type': 'Offer',
-      // The currency the price is advertised in on the page (the visible price);
-      // not a statement about the billing currency.
-      price,
-      priceCurrency: PRICING.currency,
-      url: `${home}#pricing`,
-      priceSpecification: {
-        '@type': 'UnitPriceSpecification',
-        price,
-        priceCurrency: PRICING.currency,
-        unitCode: 'MON',
-        referenceQuantity: { '@type': 'QuantitativeValue', value: 1, unitText: 'user' },
-      },
-      availability: 'https://schema.org/InStock',
-      priceValidUntil: priceValidUntil(),
-      // TODO(CTO): eligibleRegion once the beta pricing status is confirmed.
-    },
+    featureList: [...PRODUCT.features[lang]],
     publisher: { '@id': ORG_ID },
   }
 }

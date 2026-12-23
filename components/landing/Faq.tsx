@@ -22,7 +22,7 @@ export function Faq({ id, lang, eyebrow, heading, items }: FaqProps) {
       <div className="wrap-narrow">
         {eyebrow && (
           <div className="section-eyebrow">
-            <span className="section-eyebrow-num">06</span>
+            <span className="section-eyebrow-num">05</span>
             <span>{eyebrow}</span>
           </div>
         )}

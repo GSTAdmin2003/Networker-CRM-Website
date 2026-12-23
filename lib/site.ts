@@ -3,7 +3,6 @@ import type { Lang } from '@/lib/i18n'
 
 import { SITE_URL } from '@/lib/origin'
 import { hreflang, route, type RouteKey } from '@/lib/routes'
-import { priceText } from '@/lib/content/pricing'
 
 // Re-exported for existing imports; the constant lives in `lib/origin.ts`.
 export { SITE_URL }
@@ -28,17 +27,17 @@ const OG_LOCALE: Record<Lang, string> = { ka: 'ka_GE', en: 'en_US' }
 
 /**
  * Home page title/description per language. Keyword first, brand first in the
- * title (title <= 60 characters, description 140-160), price from the pricing
- * record.
+ * title (title <= 60 characters, description 140-160). No price: the site
+ * sends visitors to book a demo instead.
  */
 export const HOME_META: Record<Lang, { title: string; description: string }> = {
   ka: {
     title: 'Networker CRM — CRM სისტემა გაყიდვების გუნდებისთვის',
-    description: `CRM სისტემა ქართული გაყიდვების გუნდებისთვის: ქართული SIP ნომერი, AI ყველა ზარზე, საერთო WhatsApp Inbox და Meta ლიდები. ${priceText('ka')}.`,
+    description: 'CRM სისტემა ქართული გაყიდვების გუნდებისთვის: ქართული SIP ნომერი, AI ყველა ზარზე, საერთო WhatsApp Inbox და Meta ლიდები ერთ სისტემაში. დაჯავშნეთ დემო.',
   },
   en: {
     title: 'Networker CRM — Sales CRM for teams in Georgia',
-    description: `Sales CRM for teams in Georgia: a Georgian SIP number, AI on every call, a shared WhatsApp inbox and Meta lead capture. ${priceText('en')}.`,
+    description: 'Sales CRM for teams in Georgia: a Georgian SIP number, AI on every call, a shared WhatsApp inbox and Meta lead capture. Book a personal demo today.',
   },
 }
 

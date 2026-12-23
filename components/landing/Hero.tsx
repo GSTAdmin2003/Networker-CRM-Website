@@ -4,9 +4,10 @@ import { Lang } from '@/lib/i18n'
 interface Props {
   t: (key: string) => string
   lang: Lang
+  onDemoClick: () => void
 }
 
-export function Hero({ t, lang }: Props) {
+export function Hero({ t, lang, onDemoClick }: Props) {
   return (
     <section className="hero" id="top">
       <div className="hero-grid" />
@@ -22,7 +23,7 @@ export function Hero({ t, lang }: Props) {
           <EditableText cmsKey={`hero_sub_${lang}`} html={t('hero_sub')} />
         </p>
         <div className="hero-actions">
-          <a href="#waitlist" className="btn btn-primary">
+          <a href="#demo" className="btn btn-primary" onClick={(e) => { e.preventDefault(); onDemoClick() }}>
             <span dangerouslySetInnerHTML={{ __html: t('hero_cta_primary') }} />
             <svg aria-hidden="true" className="btn-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
           </a>
