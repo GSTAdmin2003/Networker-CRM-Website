@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createServerClient } from '@/lib/supabase-server'
+import { appendLead } from '@/lib/leads'
 import { rateLimit } from '@/lib/rate-limit'
 
 export async function POST(req: NextRequest) {
@@ -27,12 +27,9 @@ export async function POST(req: NextRequest) {
 
   const safeLang = lang === 'ka' ? 'ka' : 'en'
 
-  const supabase = createServerClient()
-  const { error } = await supabase.from('waitlist_entries').insert({ email, role, lang: safeLang })
-  if (error) {
-    if (error.code === '23505') {
-      return NextResponse.json({ ok: true })
-    }
+  try {
+    await appendLead('waitlist', { email, role, lang: safeLang })
+  } catch (error) {
     console.error('waitlist insert:', error)
     return NextResponse.json({ error: 'Server error' }, { status: 500 })
   }

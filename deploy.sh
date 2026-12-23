@@ -57,7 +57,11 @@ docker compose --env-file .env up -d --remove-orphans
 echo "--- Waiting for web to respond ---"
 HEALTHY=0
 for _ in $(seq 1 20); do
-	if docker compose --env-file .env exec -T web wget -qO- http://127.0.0.1:3000/ > /dev/null 2>&1; then
+	# node fetch, not wget: the busybox wget in node:alpine failed this probe
+	# even while the site was serving. Any HTTP status below 500 counts.
+	if docker compose --env-file .env exec -T web node -e \
+		"fetch('http://127.0.0.1:3000/',{signal:AbortSignal.timeout(5000)}).then(r=>process.exit(r.status<500?0:1),()=>process.exit(1))" \
+		> /dev/null 2>&1; then
 		echo "web: responding"
 		HEALTHY=1
 		break

@@ -28,7 +28,11 @@ bash deploy.sh
 2. writes the previous commit to `.deploy-prev-commit` and tags the current
    image `networker-website-web:latest` as `networker-website-web:prev`;
 3. `docker compose --env-file .env build` and `up -d`;
-4. waits up to 60s for the container to respond and exits 1 if it does not.
+4. waits up to 60s for the container to respond (a `node` fetch of
+   `http://127.0.0.1:3000/` inside the container) and exits 1 if it does not.
+
+`.env` (see `.env.example`) is optional: Supabase and CMS variables may be
+empty, compose no longer requires them.
 
 ## Verify (from anywhere)
 
@@ -55,6 +59,41 @@ SKIP_PULL=1 docker compose --env-file .env up -d --no-build
 
 Afterwards return the checkout to `main` (`git checkout main`) once the fix
 is merged, before the next `bash deploy.sh`.
+
+## Leads (Book a demo, contact, waitlist)
+
+Form submissions are stored on this box, not in Supabase: append-only JSONL
+files on the `networker-website_leads` named volume, mounted at `/data/leads`
+in the web container (`LEADS_DIR`, see `lib/leads.ts`).
+
+| File | Written by |
+| --- | --- |
+| `/data/leads/demo.jsonl` | Book a demo form (`POST /api/demo`) |
+| `/data/leads/contact.jsonl` | Contact form (`POST /api/contact`; its details step adds a record with `"type":"update"` and `"ref_id"` = the lead's `id`) |
+| `/data/leads/waitlist.jsonl` | Waitlist (`POST /api/waitlist`) |
+
+Every line is one JSON record with `id`, `created_at` (UTC ISO) and `lang`.
+The files contain personal data: they are readable only by the container's
+`nextjs` user (and root on the box). Read them over ssh only:
+
+```bash
+cd /opt/networker-website
+docker compose --env-file .env exec web cat /data/leads/demo.jsonl
+docker compose --env-file .env exec web tail -n 20 /data/leads/contact.jsonl
+docker compose --env-file .env exec web ls -l /data/leads
+```
+
+The volume survives rebuilds, `deploy.sh`, rollbacks and `docker compose down`.
+**Never run `docker compose down -v`**: it deletes the leads.
+
+Backup (copy to the box, then off it as needed):
+
+```bash
+cd /opt/networker-website
+mkdir -p backups
+docker compose --env-file .env exec -T web tar -C /data -cz leads > "backups/leads-$(date +%F).tar.gz"
+chmod 600 backups/leads-*.tar.gz
+```
 
 ## NEXT_PUBLIC_SITE_URL rule
 

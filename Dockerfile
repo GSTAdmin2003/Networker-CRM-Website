@@ -44,6 +44,11 @@ FROM node:22-alpine AS runner
 WORKDIR /app
 ENV NODE_ENV=production
 RUN addgroup --system --gid 1001 nodejs && adduser --system --uid 1001 nextjs
+# Lead storage (lib/leads.ts). docker-compose.yml mounts the `leads` named
+# volume here; an empty named volume inherits this directory's owner on first
+# mount, so the non-root nextjs user can append to it.
+RUN mkdir -p /data/leads && chown nextjs:nodejs /data/leads && chmod 700 /data/leads
+ENV LEADS_DIR=/data/leads
 
 COPY --from=builder /app/public ./public
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
