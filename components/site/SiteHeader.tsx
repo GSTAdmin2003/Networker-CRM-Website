@@ -32,7 +32,7 @@ export function SiteHeader({ routeKey, lang, t }: Props) {
           </div>
           <div className="nav-right">
             <LangSwitch routeKey={routeKey} lang={lang} />
-            <Link href={localeHref({ to: 'home', hash: 'waitlist' }, lang)} className="nav-cta">
+            <Link href={localeHref({ to: 'home', hash: 'demo' }, lang)} className="nav-cta">
               <span className="cta-label">{t('nav_cta')}</span>
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
             </Link>

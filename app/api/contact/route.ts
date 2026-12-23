@@ -1,16 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createServerClient } from '@/lib/supabase-server'
 import { rateLimit } from '@/lib/rate-limit'
-
-const ALLOWED_INDUSTRIES = [
-  'construction', 'real_estate', 'accounting_finance', 'retail',
-  'marketing_advertising', 'wholesale_distribution', 'logistics',
-  'it_technology', 'manufacturing', 'healthcare', 'legal', 'other',
-]
-
-const ALLOWED_POSITIONS = [
-  'founder_owner', 'director', 'sales_manager', 'sales_rep', 'accountant', 'operations', 'other',
-]
+import { ALLOWED_INDUSTRIES, ALLOWED_POSITIONS } from '@/lib/lead-options'
 
 export async function POST(req: NextRequest) {
   const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown'
@@ -65,14 +56,14 @@ export async function PATCH(req: NextRequest) {
   const company_id      = String(body?.company_id ?? '').trim().slice(0, 255) || null
   const rep_name        = String(body?.rep_name ?? '').trim().slice(0, 255) || null
   const rawPosition     = String(body?.rep_position ?? '').trim()
-  const rep_position    = ALLOWED_POSITIONS.includes(rawPosition) ? rawPosition : null
+  const rep_position    = (ALLOWED_POSITIONS as readonly string[]).includes(rawPosition) ? rawPosition : null
   const rep_email_raw = String(body?.rep_email ?? '').trim().toLowerCase().slice(0, 255)
   const rep_email = rep_email_raw || null
   if (rep_email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rep_email)) {
     return NextResponse.json({ error: 'Invalid email', code: 'invalid_email' }, { status: 400 })
   }
   const rawIndustry     = String(body?.industry ?? '').trim()
-  const industry        = ALLOWED_INDUSTRIES.includes(rawIndustry) ? rawIndustry : null
+  const industry        = (ALLOWED_INDUSTRIES as readonly string[]).includes(rawIndustry) ? rawIndustry : null
   const industry_other  = String(body?.industry_other ?? '').trim().slice(0, 255) || null
 
   if (industry === 'other' && !industry_other) {

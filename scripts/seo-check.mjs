@@ -45,6 +45,8 @@ const BLOCK_ROSTER = [
   'Barkrowler', 'PetalBot', 'Bytespider', 'ImagesiftBot',
 ]
 const COMPETITORS = /Bitrix24|Bitrix|HubSpot|Salesforce|Zoho/i
+// The site publishes no price (pricing is quoted on a demo): no old $60 figure, no per-user-per-month wording.
+const PRICE_TEXT = /\$60\b|per user per month|\/ ?user ?\/ ?month|მომხმარებელი \/ თვე|მომხმარებელზე \/ თვეში/i
 const GEORGIAN = /[Ⴀ-ჿᲐ-Ჿⴀ-⴯]/
 
 const abs = (path) => (path === '/' ? ORIGIN : ORIGIN + path)
@@ -137,17 +139,15 @@ for (const [key, pair] of Object.entries(PAIRS)) {
   }
 }
 
-// 8. FAQ + price
+// 8. FAQ, no published price, Book a demo
 for (const path of ['/', '/en']) {
   const faq = pageGraphs[path]?.find((n) => n['@type'] === 'FAQPage')
   check(`${path} FAQPage has 10 questions`, faq?.mainEntity?.length === 10, String(faq?.mainEntity?.length))
-  const offer = pageGraphs[path]?.find((n) => n['@type'] === 'SoftwareApplication')?.offers
-  check(`${path} Offer price 60 USD`, offer?.price === '60' && offer?.priceCurrency === 'USD', JSON.stringify(offer && { price: offer.price, cur: offer.priceCurrency }))
-  check(`${path} Offer InStock`, offer?.availability === 'https://schema.org/InStock', offer?.availability)
-  const today = new Date().toISOString().slice(0, 10)
-  check(`${path} Offer priceValidUntil in the future`, /^\d{4}-\d{2}-\d{2}$/.test(offer?.priceValidUntil || '') && offer.priceValidUntil > today, offer?.priceValidUntil)
-  // every Question has its own @id whose fragment exists as an element id on the page
+  const app = pageGraphs[path]?.find((n) => n['@type'] === 'SoftwareApplication')
+  check(`${path} SoftwareApplication present without Offer`, !!app && !('offers' in app), JSON.stringify(app?.offers))
   const html = bodies.find(([p]) => p === path)?.[1] || ''
+  check(`${path} Book a demo section #demo, no #pricing`, html.includes('id="demo"') && !html.includes('id="pricing"'))
+  // every Question has its own @id whose fragment exists as an element id on the page
   const qIds = (faq?.mainEntity || []).map((q) => q['@id'])
   check(`${path} FAQ Question @ids distinct`, qIds.length > 0 && new Set(qIds).size === qIds.length, qIds.join(' '))
   for (const qid of qIds) {
@@ -161,7 +161,7 @@ for (const [path, graph] of Object.entries(pageGraphs)) {
 }
 for (const path of ['/', '/en', '/crm-sistema', '/en/crm-system']) {
   const html = bodies.find(([p]) => p === path)?.[1] || ''
-  check(`${path} shows $60`, html.includes('$60'))
+  check(`${path} publishes no price`, !PRICE_TEXT.test(html), (html.match(PRICE_TEXT) || [''])[0])
 }
 
 // ---------- 3: sitemap ----------
@@ -245,7 +245,7 @@ function allowed(robots, token, path) {
   const { status, type, text } = await get('/llms.txt')
   check('llms.txt 200 text/plain', status === 200 && type.startsWith('text/plain'), `${status} ${type}`)
   for (const p of Object.values(PAIRS).flatMap((x) => [x.ka, x.en])) check(`llms.txt lists ${abs(p)}`, text.includes(`(${abs(p)})`))
-  check('llms.txt has $60', text.includes('$60'))
+  check('llms.txt publishes no price', !PRICE_TEXT.test(text), (text.match(PRICE_TEXT) || [''])[0])
   // each FAQ entry links to its own item anchor (faq-1..n), never the shared #faq
   for (const p of [PAIRS.home.ka, PAIRS.home.en]) {
     const prefix = p === '/' ? `${ORIGIN}/#faq` : `${abs(p)}#faq`

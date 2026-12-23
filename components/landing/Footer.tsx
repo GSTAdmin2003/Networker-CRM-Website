@@ -13,9 +13,11 @@ interface Props {
    * link, so it always has a real URL for crawlers and no-JS visitors.
    */
   onContactClick?: () => void
+  /** When given (home page), "Book a demo" opens the demo form. */
+  onDemoClick?: () => void
 }
 
-export function Footer({ t, lang, onContactClick }: Props) {
+export function Footer({ t, lang, onContactClick, onDemoClick }: Props) {
   const home = (hash: string) => localeHref({ to: 'home', hash }, lang)
   return (
     <footer>
@@ -29,8 +31,12 @@ export function Footer({ t, lang, onContactClick }: Props) {
         </div>
         <div className="footer-meta">
           <a href={home('solution')} dangerouslySetInnerHTML={{ __html: t('nav_product') }} />
-          <a href={home('pricing')} dangerouslySetInnerHTML={{ __html: t('nav_pricing') }} />
           <a href={home('team')} dangerouslySetInnerHTML={{ __html: t('nav_team') }} />
+          <a
+            href={home('demo')}
+            onClick={onDemoClick ? (e) => { e.preventDefault(); onDemoClick() } : undefined}
+            dangerouslySetInnerHTML={{ __html: t('nav_cta') }}
+          />
           <a
             href={`mailto:${CONTACT_EMAIL}`}
             onClick={onContactClick ? (e) => { e.preventDefault(); onContactClick() } : undefined}

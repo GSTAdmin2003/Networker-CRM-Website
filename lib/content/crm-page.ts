@@ -1,5 +1,4 @@
 import type { Lang } from '@/lib/i18n'
-import { priceLine } from '@/lib/content/pricing'
 import type { FaqItem } from '@/lib/content/faq'
 
 /**
@@ -8,10 +7,10 @@ import type { FaqItem } from '@/lib/content/faq'
  * Georgia"), distinct from the home page (product + brand).
  *
  * Copy rules: facts about Networker only from the site (hero, features,
- * pricing, team); neutral definitions of CRM terms; selection criteria phrased
- * as advice, not as claims about other vendors. No competitor names, no
- * figures except the price, and the price only through the pricing record
- * (this file must not contain a currency literal).
+ * team); neutral definitions of CRM terms; selection criteria phrased as
+ * advice, not as claims about other vendors. No competitor names and no
+ * figures; the site publishes no price (pricing is quoted on a demo), so this
+ * file must not contain a currency literal.
  * TODO(CTO): native-speaker review of all Georgian copy on this page.
  */
 export interface CrmPageContent {
@@ -25,7 +24,6 @@ export interface CrmPageContent {
   criteria: { h2: string; intro: string; items: string[] }
   how: { h2: string; paragraphs: string[] }
   table: { h2: string; caption: string; head: [string, string]; rows: { criterion: string; networker: string }[] }
-  priceH2: string
   audience: { h2: string; paragraphs: string[] }
   faqH2: string
   faq: FaqItem[]
@@ -95,10 +93,9 @@ export const CRM_PAGE: Record<Lang, CrmPageContent> = {
         { criterion: 'ლიდების მიღება', networker: 'Facebook-ისა და Instagram-ის ლიდები 60 წამზე ნაკლებ დროში' },
         { criterion: 'ავტომატიზაცია', networker: 'AI ყველა ტრანსკრიპტზე: ამოცანები, შაბლონები, შეტყობინებები' },
         { criterion: 'მენეჯმენტის ხედვა', networker: 'ზარების შეფასება, ანალიტიკა და KPI' },
-        { criterion: 'ფასის სტრუქტურა', networker: 'ერთი ფასი მომხმარებელზე, წუთობრივი ტარიფის გარეშე; დანამატები ცალკე' },
+        { criterion: 'ფასის სტრუქტურა', networker: 'წუთობრივი ტარიფისა და AI-ის ცალკე გადასახადის გარეშე; ღირებულება გუნდის მიხედვით, დემოს შემდეგ' },
       ],
     },
-    priceH2: 'რა ღირს Networker CRM?',
     audience: {
       h2: 'ვისთვისაა Networker CRM?',
       paragraphs: [
@@ -121,17 +118,17 @@ export const CRM_PAGE: Record<Lang, CrmPageContent> = {
         a: 'დიახ. Networker ზარებს ქართულ ენაზე ტრანსკრიფციას უკეთებს და AI ყველა ტრანსკრიპტს ამუშავებს. ტელეფონიისთვის გამოიყენება ქართული SIP ნომერი.',
       },
       {
-        q: 'რა ღირს Networker CRM?',
-        a: priceLine('ka') + '. ტელეფონია, ტრანსკრიფცია, AI დამუშავება და API ხარჯები ფასშია გათვალისწინებული, წუთობრივი ტარიფის გარეშე.',
-        link: { to: 'home', hash: 'pricing', label: 'ფასის ნახვა' },
+        q: 'როგორ გავიგო Networker CRM-ის ღირებულება?',
+        a: 'ღირებულება დამოკიდებულია გუნდის ზომასა და საჭიროებებზე, ამიტომ მას დემოზე გეტყვით. ტელეფონია, ტრანსკრიფცია, AI დამუშავება და API ხარჯები ერთ სისტემაშია, წუთობრივი ტარიფის გარეშე.',
+        link: { to: 'home', hash: 'demo', label: 'დაჯავშნეთ დემო' },
       },
       {
         q: 'როგორ დავიწყო Networker CRM-ის გამოყენება?',
-        a: 'Networker ამჟამად Beta ვერსიაშია და პირველ ჯგუფს აკომპლექტებს. მოითხოვეთ წვდომა მთავარ გვერდზე და ჩვენ დაგიკავშირდებით.',
-        link: { to: 'home', hash: 'waitlist', label: 'მოითხოვეთ წვდომა' },
+        a: 'Networker ამჟამად Beta ვერსიაშია და პირველ ჯგუფს აკომპლექტებს. დაჯავშნეთ დემო მთავარ გვერდზე და ჩვენ დაგიკავშირდებით.',
+        link: { to: 'home', hash: 'demo', label: 'დაჯავშნეთ დემო' },
       },
     ],
-    cta: { text: 'გსურთ, რომ ზარები, WhatsApp და ლიდები ერთ CRM-ში იყოს?', label: 'მოითხოვეთ წვდომა', secondary: 'ფასის ნახვა' },
+    cta: { text: 'გსურთ, რომ ზარები, WhatsApp და ლიდები ერთ CRM-ში იყოს?', label: 'დაჯავშნეთ დემო', secondary: 'ნახეთ, როგორ მუშაობს' },
     updatedLabel: 'ბოლო განახლება:',
   },
   en: {
@@ -195,10 +192,9 @@ export const CRM_PAGE: Record<Lang, CrmPageContent> = {
         { criterion: 'Lead capture', networker: 'Facebook and Instagram leads in under 60 seconds' },
         { criterion: 'Automation', networker: 'AI on every transcript: tasks, drafts, alerts' },
         { criterion: 'Management view', networker: 'Manager call review, analytics and KPIs' },
-        { criterion: 'Price structure', networker: 'One per-user price, no per-minute fees; add-ons separate' },
+        { criterion: 'Price structure', networker: 'No per-minute fees or separate AI billing; quoted per team after a demo' },
       ],
     },
-    priceH2: 'How much does Networker CRM cost?',
     audience: {
       h2: 'Who is Networker CRM for?',
       paragraphs: [
@@ -221,17 +217,17 @@ export const CRM_PAGE: Record<Lang, CrmPageContent> = {
         a: 'Yes. Networker transcribes calls in Georgian and the AI reads every transcript. Telephony runs on a Georgian SIP number.',
       },
       {
-        q: 'How much does Networker CRM cost?',
-        a: priceLine('en') + '. Telephony, transcription, AI processing and API costs are bundled, with no per-minute fees.',
-        link: { to: 'home', hash: 'pricing', label: 'See pricing' },
+        q: 'How do we get a price for Networker CRM?',
+        a: 'Pricing depends on your team size and needs, so we quote it on a demo. Telephony, transcription, AI processing and API costs come in one system, with no per-minute fees.',
+        link: { to: 'home', hash: 'demo', label: 'Book a demo' },
       },
       {
         q: 'How do we start using Networker CRM?',
-        a: "Networker is in beta and is onboarding its first cohort. Request access on the home page and we'll be in touch.",
-        link: { to: 'home', hash: 'waitlist', label: 'Request access' },
+        a: "Networker is in beta and is onboarding its first cohort. Book a demo on the home page and we'll be in touch.",
+        link: { to: 'home', hash: 'demo', label: 'Book a demo' },
       },
     ],
-    cta: { text: 'Want calls, WhatsApp and leads in one CRM?', label: 'Request access', secondary: 'See pricing' },
+    cta: { text: 'Want calls, WhatsApp and leads in one CRM?', label: 'Book a demo', secondary: 'See how it works' },
     updatedLabel: 'Last updated:',
   },
 }

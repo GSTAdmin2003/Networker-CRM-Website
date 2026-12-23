@@ -1,27 +1,9 @@
 'use client'
-import { useState, useEffect, useRef, FormEvent } from 'react'
+import { useState, useRef, FormEvent } from 'react'
 import { Lang } from '@/lib/i18n'
+import { industryOptions, positionOptions } from '@/lib/lead-options'
+import { useDialog } from '@/components/landing/useDialog'
 
-const INDUSTRY_VALUES = [
-  'construction', 'real_estate', 'accounting_finance', 'retail',
-  'marketing_advertising', 'wholesale_distribution', 'logistics',
-  'it_technology', 'manufacturing', 'healthcare', 'legal', 'other',
-]
-const INDUSTRY_LABELS: Record<Lang, string[]> = {
-  en: ['Construction', 'Real Estate', 'Accounting & Finance', 'Retail', 'Marketing & Advertising', 'Wholesale & Distribution', 'Logistics', 'IT & Technology', 'Manufacturing', 'Healthcare', 'Legal', 'Other'],
-  ka: ['მშენებლობა', 'უძრავი ქონება', 'ბუღალტერია & ფინანსები', 'საცალო ვაჭრობა', 'მარკეტინგი & რეკლამა', 'საბითუმო & დისტრიბუცია', 'ლოჯისტიკა', 'IT & ტექნოლოგია', 'წარმოება', 'ჯანდაცვა', 'იურიდიული', 'სხვა'],
-}
-
-const POSITION_VALUES = [
-  'founder_owner', 'director', 'sales_manager', 'sales_rep', 'accountant', 'operations', 'other',
-]
-const POSITION_LABELS: Record<Lang, string[]> = {
-  en: ['Founder / Owner', 'Director', 'Sales Manager', 'Sales Rep', 'Accountant', 'Operations', 'Other'],
-  ka: ['დამფუძნებელი / მფლობელი', 'დირექტორი', 'გაყიდვების მენეჯერი', 'გაყიდვების წარმომადგენელი', 'ბუღალტერი', 'ოპერაციები', 'სხვა'],
-}
-
-const FOCUSABLE =
-  'a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])'
 // Placeholder colour: 0.55 white gives >= 5.2:1 on the panel (see landing.css).
 const PLACEHOLDER_COLOR = 'rgba(255,255,255,0.55)'
 
@@ -48,44 +30,7 @@ export function ContactModal({ onClose, t, lang }: Props) {
   const panelRef = useRef<HTMLDivElement>(null)
   const abortRef = useRef<AbortController | null>(null)
 
-  // Keep the latest onClose without re-running the mount effect: the parent
-  // passes an inline arrow, and re-running would steal focus on every render.
-  const onCloseRef = useRef(onClose)
-  useEffect(() => { onCloseRef.current = onClose }, [onClose])
-
-  useEffect(() => {
-    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') { onCloseRef.current(); return }
-      if (e.key !== 'Tab') return
-      const panel = panelRef.current
-      if (!panel) return
-      // Trap Tab / Shift+Tab inside the aria-modal dialog.
-      const focusable = Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE))
-        .filter((el) => !el.hasAttribute('disabled') && el.getClientRects().length > 0)
-      if (focusable.length === 0) { e.preventDefault(); panel.focus(); return }
-      const first = focusable[0]
-      const last = focusable[focusable.length - 1]
-      const active = document.activeElement
-      if (e.shiftKey) {
-        if (active === first || active === panel || !panel.contains(active)) {
-          e.preventDefault(); last.focus()
-        }
-      } else if (active === last || !panel.contains(active)) {
-        e.preventDefault(); first.focus()
-      }
-    }
-    document.addEventListener('keydown', onKey)
-    document.body.style.overflow = 'hidden'
-    panelRef.current?.focus()
-    return () => {
-      document.removeEventListener('keydown', onKey)
-      document.body.style.overflow = ''
-      abortRef.current?.abort()
-      // Return focus to whatever opened the modal.
-      if (opener?.isConnected) opener.focus()
-    }
-  }, [])
+  useDialog(panelRef, onClose, () => abortRef.current?.abort())
 
   async function handlePhase1(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -149,8 +94,8 @@ export function ContactModal({ onClose, t, lang }: Props) {
     }
   }
 
-  const industries = INDUSTRY_VALUES.map((v, i) => ({ value: v, label: INDUSTRY_LABELS[lang][i] }))
-  const positions = POSITION_VALUES.map((v, i) => ({ value: v, label: POSITION_LABELS[lang][i] }))
+  const industries = industryOptions(lang)
+  const positions = positionOptions(lang)
 
   return (
     <div

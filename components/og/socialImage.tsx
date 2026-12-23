@@ -2,10 +2,11 @@ import { ImageResponse } from 'next/og'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { Lang } from '@/lib/i18n'
-import { priceText } from '@/lib/content/pricing'
 import { HOME_META, SITE_NAME } from '@/lib/site'
 
 export const OG_SIZE = { width: 1200, height: 630 }
+
+const DEMO_CTA: Record<Lang, string> = { ka: 'დაჯავშნეთ დემო', en: 'Book a demo' }
 
 const TAGLINE: Record<Lang, string> = {
   ka: 'ყველაფერი ერთში · AI-ზე დაფუძნებული',
@@ -41,7 +42,7 @@ export async function socialImage(lang: Lang) {
           {headline}
         </div>
         <div style={{ color: '#14B8A6', fontSize: 26, fontWeight: 700 }}>
-          {`${TAGLINE[lang]} · ${priceText(lang)}`}
+          {`${TAGLINE[lang]} · ${DEMO_CTA[lang]}`}
         </div>
       </div>
     ),

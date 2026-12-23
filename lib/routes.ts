@@ -103,7 +103,7 @@ export type LocaleLink = { to: RouteKey; hash?: string } | { hash: string }
 /**
  * Resolves a link for one language, e.g.
  * `{ to: 'crm' }` → `/crm-sistema` | `/en/crm-system`,
- * `{ to: 'home', hash: 'pricing' }` → `/#pricing` | `/en#pricing`,
+ * `{ to: 'home', hash: 'faq' }` → `/#faq` | `/en#faq`,
  * `{ hash: 'faq' }` → `#faq`.
  */
 export function localeHref(link: LocaleLink, lang: Lang): string {

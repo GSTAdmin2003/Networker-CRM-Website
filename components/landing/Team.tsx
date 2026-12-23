@@ -21,7 +21,7 @@ export function Team({ t, lang, photos }: Props) {
       <div className="wrap">
         <div style={{ maxWidth: 720 }}>
           <div className="section-eyebrow">
-            <span className="section-eyebrow-num">05</span>
+            <span className="section-eyebrow-num">04</span>
             <EditableText cmsKey={`team_eyebrow_${lang}`} html={t('team_eyebrow')} />
           </div>
           <h2 className="section-title">

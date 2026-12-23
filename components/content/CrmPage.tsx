@@ -5,12 +5,11 @@ import { Faq } from '@/components/landing/Faq'
 import { Footer } from '@/components/landing/Footer'
 import { SiteHeader } from '@/components/site/SiteHeader'
 import { SkipLink } from '@/components/site/SkipLink'
-import { PriceSummary } from '@/components/content/PriceSummary'
 
 /**
  * The head-term page (/crm-sistema, /en/crm-system). Block order is fixed:
  * breadcrumb, H1, answer, key takeaways, definitions, criteria, how Networker
- * meets them, criteria table, price, audience, FAQ, CTA, last updated.
+ * meets them, criteria table, audience, FAQ, CTA, last updated.
  */
 export function CrmPage({ lang }: { lang: Lang }) {
   const c = CRM_PAGE[lang]
@@ -78,11 +77,6 @@ export function CrmPage({ lang }: { lang: Lang }) {
           </div>
         </section>
 
-        <section aria-labelledby="price">
-          <h2 id="price">{c.priceH2}</h2>
-          <PriceSummary lang={lang} />
-        </section>
-
         <section aria-labelledby="audience">
           <h2 id="audience">{c.audience.h2}</h2>
           {c.audience.paragraphs.map((p) => <p key={p}>{p}</p>)}
@@ -94,8 +88,8 @@ export function CrmPage({ lang }: { lang: Lang }) {
         <section className="article-cta wrap-narrow">
         <p>{c.cta.text}</p>
         <div className="article-cta-actions">
-          <a href={localeHref({ to: 'home', hash: 'waitlist' }, lang)} className="btn btn-primary">{c.cta.label}</a>
-          <a href={localeHref({ to: 'home', hash: 'pricing' }, lang)} className="btn btn-secondary">{c.cta.secondary}</a>
+          <a href={localeHref({ to: 'home', hash: 'demo' }, lang)} className="btn btn-primary">{c.cta.label}</a>
+          <a href={localeHref({ to: 'home', hash: 'solution' }, lang)} className="btn btn-secondary">{c.cta.secondary}</a>
         </div>
         <p className="article-updated">
           {c.updatedLabel} <time dateTime={r.lastModified[lang]}>{r.lastModified[lang]}</time>
