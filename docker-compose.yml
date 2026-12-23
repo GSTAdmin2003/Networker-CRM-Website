@@ -15,8 +15,8 @@ services:
     build:
       context: .
       args:
-        NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:?NEXT_PUBLIC_SUPABASE_URL must be set}
-        NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY:?NEXT_PUBLIC_SUPABASE_ANON_KEY must be set}
+        NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:-}
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY:-}
         NEXT_PUBLIC_POSTHOG_KEY: ${NEXT_PUBLIC_POSTHOG_KEY:-}
         NEXT_PUBLIC_POSTHOG_HOST: ${NEXT_PUBLIC_POSTHOG_HOST:-}
     restart: unless-stopped
@@ -27,10 +27,16 @@ services:
         max-file: "3"
     environment:
       # Server-only secrets -- deliberately runtime-only, never a build
-      # arg, so they never land in an image layer. Read by the /api/cms*
-      # routes and the Supabase service-role client.
-      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY:?SUPABASE_SERVICE_ROLE_KEY must be set}
-      CMS_SECRET: ${CMS_SECRET:?CMS_SECRET must be set}
+      # arg, so they never land in an image layer. All optional: leads are
+      # stored on the `leads` volume below, not in Supabase.
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY:-}
+      CMS_SECRET: ${CMS_SECRET:-}
+      LEADS_DIR: /data/leads
+    volumes:
+      # Website leads (demo/contact/waitlist JSONL, see lib/leads.ts and
+      # docs/DEPLOY.md). A named volume survives rebuilds and `down`; only
+      # `down -v` would delete it.
+      - leads:/data/leads
     expose:
       - "3000"
     networks:
@@ -39,6 +45,9 @@ services:
       # literally named crm_default) -- joining it, not creating our own,
       # is what lets Caddy reverse_proxy to this container by name.
       - crm_default
+
+volumes:
+  leads:
 
 networks:
   crm_default:

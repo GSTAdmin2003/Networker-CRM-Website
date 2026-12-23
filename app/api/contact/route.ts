@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createServerClient } from '@/lib/supabase-server'
+import { appendLead, leadExists } from '@/lib/leads'
 import { rateLimit } from '@/lib/rate-limit'
 import { ALLOWED_INDUSTRIES, ALLOWED_POSITIONS } from '@/lib/lead-options'
 
@@ -19,19 +19,13 @@ export async function POST(req: NextRequest) {
 
   const safeLang = lang === 'ka' ? 'ka' : 'en'
 
-  const supabase = createServerClient()
-  const { data, error } = await supabase
-    .from('contact_messages')
-    .insert({ phone, lang: safeLang })
-    .select('id')
-    .single()
-
-  if (error || !data) {
+  try {
+    const record = await appendLead('contact', { phone, lang: safeLang })
+    return NextResponse.json({ ok: true, id: record.id })
+  } catch (error) {
     console.error('contact insert:', error)
     return NextResponse.json({ error: 'Server error', code: 'server_error' }, { status: 500 })
   }
-
-  return NextResponse.json({ ok: true, id: data.id })
 }
 
 export async function PATCH(req: NextRequest) {
@@ -70,10 +64,16 @@ export async function PATCH(req: NextRequest) {
     return NextResponse.json({ error: 'Please specify your industry', code: 'industry_required' }, { status: 400 })
   }
 
-  const supabase = createServerClient()
-  const { data, error } = await supabase
-    .from('contact_messages')
-    .update({
+  // The lead itself is never rewritten: the details are appended as an
+  // update record that references the lead id (see lib/leads.ts).
+  try {
+    if (!(await leadExists('contact', id))) {
+      return NextResponse.json({ error: 'Not found', code: 'not_found' }, { status: 404 })
+    }
+    await appendLead('contact', {
+      type: 'update',
+      ref_id: id,
+      lang: body?.lang === 'ka' ? 'ka' : 'en',
       company_name,
       company_id,
       rep_name,
@@ -82,16 +82,9 @@ export async function PATCH(req: NextRequest) {
       industry,
       industry_other: industry === 'other' ? industry_other : null,
     })
-    .eq('id', id)
-    .select('id')
-    .single()
-
-  if (error) {
+  } catch (error) {
     console.error('contact update:', error)
     return NextResponse.json({ error: 'Server error', code: 'server_error' }, { status: 500 })
-  }
-  if (!data) {
-    return NextResponse.json({ error: 'Not found', code: 'not_found' }, { status: 404 })
   }
 
   return NextResponse.json({ ok: true })

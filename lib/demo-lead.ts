@@ -1,38 +1,33 @@
 import {
-  ALLOWED_INDUSTRIES, ALLOWED_POSITIONS, ALLOWED_TEAM_SIZES, ALLOWED_TIME_SLOTS, labelEn,
+  ALLOWED_INDUSTRIES, ALLOWED_POSITIONS, ALLOWED_TEAM_SIZES, ALLOWED_TIME_SLOTS,
 } from '@/lib/lead-options'
 
 /**
  * "Book a demo" lead: validation shared by the modal (instant, localized
- * errors) and POST /api/demo (the authority).
- *
- * Storage: the lead goes into the existing `contact_messages` table, so no
- * migration is needed. Fields with a column use it; the demo-only fields
- * (team size, preferred date/time, message) have no column, so they are
- * written as one readable line into the free-text `company_id` column, which
- * the demo form does not ask for. The line always starts with DEMO_MARKER so
- * demo requests are easy to filter (`company_id like '[Book a demo]%'`).
+ * errors) and POST /api/demo (the authority). The parsed lead is stored as
+ * one record in demo.jsonl (see lib/leads.ts).
  */
-export const DEMO_MARKER = '[Book a demo]'
-
 export type DemoErrorCode =
   | 'name_required' | 'company_required' | 'phone_required'
   | 'email_required' | 'invalid_email' | 'industry_required' | 'invalid_date'
 
-export interface DemoLeadRow {
-  phone: string
+export interface DemoLead {
   lang: 'ka' | 'en'
-  rep_name: string
-  rep_email: string
-  rep_position: string | null
+  full_name: string
   company_name: string
+  position: string | null
+  phone: string
+  email: string
+  team_size: string | null
   industry: string | null
   industry_other: string | null
-  company_id: string
+  preferred_date: string | null
+  time_slot: string | null
+  message: string | null
 }
 
 export type DemoParseResult =
-  | { ok: true; row: DemoLeadRow }
+  | { ok: true; lead: DemoLead }
   | { ok: false; code: DemoErrorCode }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -76,26 +71,21 @@ export function parseDemoLead(body: Record<string, unknown> | null, now = new Da
   if (industry === 'other' && !industry_other) return { ok: false, code: 'industry_required' }
   if (preferred_date && !isValidDemoDate(preferred_date, now)) return { ok: false, code: 'invalid_date' }
 
-  const when = [preferred_date, time && labelEn('time', time)].filter(Boolean).join(', ')
-  const details = [
-    DEMO_MARKER,
-    team && `Team size: ${labelEn('team', team)}`,
-    when && `Preferred: ${when}`,
-    message && `Message: ${message}`,
-  ].filter(Boolean).join(' | ')
-
   return {
     ok: true,
-    row: {
-      phone,
+    lead: {
       lang: b.lang === 'ka' ? 'ka' : 'en',
-      rep_name,
-      rep_email,
-      rep_position: pick(b.position, ALLOWED_POSITIONS),
+      full_name: rep_name,
       company_name,
+      position: pick(b.position, ALLOWED_POSITIONS),
+      phone,
+      email: rep_email,
+      team_size: team,
       industry,
       industry_other,
-      company_id: details,
+      preferred_date: preferred_date || null,
+      time_slot: time,
+      message: message || null,
     },
   }
 }

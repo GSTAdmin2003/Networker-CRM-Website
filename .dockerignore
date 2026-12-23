@@ -10,3 +10,4 @@ npm-debug.log*
 coverage
 .vercel
 .deploy-prev-commit
+/backups/
